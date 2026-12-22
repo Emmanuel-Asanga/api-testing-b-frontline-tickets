@@ -1,0 +1,13 @@
+# Build output, test results and generated reports
+target/
+
+# Allure runtime downloaded by the Maven plugin
+.allure/
+
+# Local settings and secrets
+.env
+
+# IDE files
+.idea/
+.vscode/
+*.iml
