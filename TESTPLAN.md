@@ -46,13 +46,16 @@
 | Maven | Builds the project and runs the suite |
 | REST Assured | Sends requests and checks responses |
 | JUnit 5 | Runs and organises the tests |
-| PostgreSQL 16 (Docker container) | Separate, disposable database for the API under test; not the developer's local database |
+| PostgreSQL 16 (Docker container) | Standard environment: separate, disposable database for the API under test; not the developer's local database |
+| PostgreSQL 18.7 (local installation) | Additional development environment, for running the suite without Docker |
 | Postman | Manual exploration and a companion collection |
 | Docker | Packages the suite so it runs the same way everywhere |
 | GitHub Actions | Runs the suite automatically |
 | Allure | Produces the readable test report |
 
-Exact dependency versions will be pinned in `pom.xml` during project setup, and the chosen versions documented in the README.
+PostgreSQL 16 is the baseline for test results, locally and in the pipeline. A local PostgreSQL 18.7 run uses its own database, `frontline_tickets_apitest`, and is for development only.
+
+Exact dependency versions are pinned in `pom.xml` and listed in the README.
 
 ## 4. API endpoint coverage
 
@@ -234,8 +237,8 @@ The OpenAPI document lists these fields, except for the basic error, but marks n
 - **Independence.** Tests share no data, use a new UUID for each purchase, never use the API's starter events, and can run in any order. List tests look for their own records, not a total.
 - **Unknown resources.** Create an event or ticket type, delete it, and use its id. For claims, use `9223372036854775807`.
 - **Cleanup.** Each test deletes its events, which also removes their ticket types. Claims cannot be deleted, so the API under test must use a **separate, disposable database**, never a development one.
-- **Configuration.** The API's address will be supplied to the suite as a setting. The API reads its own connection from `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`, and creates its tables and starter data at startup. No credentials are stored in this repository.
-- **Execution.** Start PostgreSQL with an empty database, start the API, wait until `GET /api/events` returns 200, then run the suite with Maven. The README will give the exact commands.
+- **Configuration.** The API's address is supplied to the suite through the `API_BASE_URL` environment variable, with `http://localhost:8081` as the default. The API reads its own connection from `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`, and creates its tables and starter data at startup. No credentials are stored in this repository.
+- **Execution.** Start PostgreSQL with an empty database, start the API, wait until `GET /api/events` returns 200, then run the suite with Maven. Scripts do this in the same way locally and in the pipeline; the README gives the exact commands.
 
 ## 10. CI/CD and reporting
 

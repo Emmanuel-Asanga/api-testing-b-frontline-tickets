@@ -1,0 +1,99 @@
+# Frontline Tickets API tests
+
+An automated test suite for the [Frontline Tickets API](https://github.com/Emmanuel-Asanga/spring-web-b-frontline-tickets). It checks the running API over HTTP and never changes its source code.
+
+[TESTPLAN.md](TESTPLAN.md) defines what is tested, the expected results and the known contract gaps.
+
+**Current state:** the build and the test environment are set up. The tests and the pipeline have not been added yet.
+
+## What you need
+
+Keep both repositories in the same parent folder:
+
+```
+SpringBoot/
+├── api-testing-b-frontline-tickets/
+└── spring-web-b-frontline-tickets/
+```
+
+| | With Docker (standard) | Without Docker |
+|---|---|---|
+| Git and Bash (Git Bash on Windows) | Yes | Yes |
+| Docker with Compose | Yes | No |
+| JDK 21 | No | Yes |
+| PostgreSQL | No, version 16 runs in a container | Yes, a local installation |
+
+Maven does not need to be installed for this project: the `mvnw` wrapper downloads the right version.
+
+## Run with Docker
+
+In Bash, from this folder:
+
+```bash
+bash scripts/run-in-docker.sh
+```
+
+The script starts an empty PostgreSQL 16 database and the API, waits until both are ready, runs the suite, and removes everything afterwards. The pipeline will use the same script.
+
+## Run without Docker
+
+Use a separate database. **Never use `frontline_tickets`**, because the claims created by the tests cannot be deleted, **or `frontline_tickets_test`**, because the API's own tests wipe it.
+
+**1. Create the database once**, using the `frontline` role from the API's setup:
+
+```bash
+psql -U postgres -h localhost -c "CREATE DATABASE frontline_tickets_apitest OWNER frontline"
+```
+
+**2. Start the API** in Bash, from the API's folder. It reads the database password from its own `.env` file:
+
+```bash
+SERVER_PORT=8081 DB_URL=jdbc:postgresql://localhost:5432/frontline_tickets_apitest mvn spring-boot:run
+```
+
+**3. Run the suite** in a second Bash window, from this folder:
+
+```bash
+API_COMMIT_SHA=$(git -C ../spring-web-b-frontline-tickets rev-parse HEAD) bash scripts/run-tests.sh
+```
+
+## Settings
+
+All settings are environment variables. None are stored in the test code.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `API_BASE_URL` | `http://localhost:8081` | Address of the API under test. Port 8081 avoids a development API on 8080 |
+| `API_COMMIT_SHA` | Set by `run-in-docker.sh` | API commit being tested, shown in the report. Required by `run-tests.sh` |
+| `API_REPO_PATH` | `../spring-web-b-frontline-tickets` | API repository used by `run-in-docker.sh` |
+| `API_PORT` | `8081` | Local port of the API while `run-in-docker.sh` runs |
+
+## Results
+
+| Output | Location |
+|---|---|
+| Allure report: one HTML file, opened with a double-click | `target/allure-report/index.html` |
+| Raw Allure results | `target/allure-results/` |
+| JUnit results | `target/surefire-reports/` |
+| API log (Docker runs) | `target/logs/api.log` |
+
+The report is built even when tests fail. A failed test still makes the script fail.
+
+## Versions
+
+| Component | Version |
+|---|---|
+| Java | 21 |
+| Maven | 3.9.16 |
+| REST Assured and its JSON Schema validator | 6.3.0 |
+| JUnit | 5.14.4 |
+| Allure Java | 3.1.1 |
+| Allure Report (Awesome) | 3.33.0 |
+| Allure Maven plugin | 3.2.1 |
+| Jackson | 2.22.4 |
+| Maven Surefire plugin | 3.5.6 |
+| Maven Compiler plugin | 3.15.0 |
+| Maven Resources plugin | 3.4.0 |
+| PostgreSQL (Docker) | 16 |
+
+REST Assured 6.3.0 and Allure Java 3.1.1 belong together: Allure Java 3.2.0 moves to REST Assured 7. The API uses Java 21 and Spring Boot 4.1.2; the suite shares no libraries with it, because they communicate only over HTTP.
