@@ -1,0 +1,10 @@
+.git
+.github
+.allure
+.env
+.idea
+.vscode
+target
+postman
+sample-report
+*.md
