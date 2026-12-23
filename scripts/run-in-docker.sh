@@ -35,5 +35,7 @@ cleanup() {
 mkdir -p target/allure-results target/allure-report target/surefire-reports target/logs
 trap cleanup EXIT
 
-docker compose up --build --detach --wait --wait-timeout 180 api
-docker compose run --rm --build tests
+# Build everything first, so a build problem shows before anything is started.
+docker compose --profile tests build
+docker compose up --detach --wait --wait-timeout 180 api
+docker compose run --rm tests

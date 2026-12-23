@@ -7,6 +7,11 @@ FROM maven:3.9.16-eclipse-temurin-21
 WORKDIR /suite
 ENV MAVEN_CMD=mvn
 
+# Allure Report runs on Node.js, which needs this library. The Maven image does not include it.
+RUN apt-get update \
+ && apt-get install --yes --no-install-recommends libatomic1 \
+ && rm -rf /var/lib/apt/lists/*
+
 # Dependencies and the Allure runtime are their own layer, downloaded again only when these files change.
 COPY pom.xml allurerc.json ./
 RUN mvn --batch-mode --no-transfer-progress test-compile allure:install
