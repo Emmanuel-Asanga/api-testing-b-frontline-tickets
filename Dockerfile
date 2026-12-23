@@ -6,6 +6,9 @@
 FROM maven:3.9.16-eclipse-temurin-21
 WORKDIR /suite
 ENV MAVEN_CMD=mvn
+# Maven Central sometimes answers "429 Too Many Requests" to shared machines such as GitHub's.
+# Retry for up to three minutes, instead of Maven's usual 30 seconds.
+ENV MAVEN_ARGS=-Daether.connector.http.retryHandler.count=8
 
 # Allure Report runs on Node.js, which needs this library. The Maven image does not include it.
 RUN apt-get update \
