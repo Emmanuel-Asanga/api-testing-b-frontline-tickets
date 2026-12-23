@@ -64,12 +64,12 @@ The Success and Errors columns list the statuses stated in the OpenAPI document.
 | Method | Path | Purpose | Success | Errors | Scenarios |
 |---|---|---|---|---|---|
 | GET | `/api/events` | List events | 200 | none documented | EV-01 |
-| POST | `/api/events` | Add an event | 201 + `Location` | 400 | EV-03, EV-06, EV-10 |
+| POST | `/api/events` | Add an event | 201 + `Location` | 400 | EV-03, EV-06, EV-10, EV-12 |
 | GET | `/api/events/{id}` | Read an event | 200 | 400, 404 | EV-02, EV-05, EV-08, EV-09 |
 | PUT | `/api/events/{id}` | Replace an event | 200 | 400, 404 | EV-04, EV-07 to EV-10 |
 | DELETE | `/api/events/{id}` | Remove an event and its ticket types | 204 | 400, 404 | EV-05, EV-08, EV-09, EV-11 |
 | GET | `/api/events/{eventId}/ticket-types` | List an event's ticket types | 200 | 400, 404 | TT-01, TT-08, TT-10, TT-13 |
-| POST | `/api/events/{eventId}/ticket-types` | Add a ticket type | 201 + `Location` | 400, 404 | TT-03, TT-06, TT-08, TT-10 to TT-12 |
+| POST | `/api/events/{eventId}/ticket-types` | Add a ticket type | 201 + `Location` | 400, 404 | TT-03, TT-06, TT-08, TT-10 to TT-12, TT-14 |
 | GET | `/api/events/{eventId}/ticket-types/{id}` | Read a ticket type | 200 | 400, 404 | TT-02, TT-05, TT-08 to TT-10 |
 | PUT | `/api/events/{eventId}/ticket-types/{id}` | Replace a ticket type | 200 | 400, 404 | TT-04, TT-07 to TT-11, CL-10 |
 | DELETE | `/api/events/{eventId}/ticket-types/{id}` | Remove a ticket type | 204 | 400, 404 | TT-05, TT-08 to TT-10 |
@@ -119,6 +119,7 @@ Expected results are the agreed test expectations. A reference such as (G2) mark
 | EV-09 | GET, PUT and DELETE with a non-numeric id | 400 basic error (G2 for PUT) | Invalid id causes a server error |
 | EV-10 | POST and PUT malformed JSON | 400 basic error (G2) | Unreadable body causes a server error |
 | EV-11 | Delete an event that has ticket types | 204; its ticket types return 404 | Orphaned ticket types |
+| EV-12 | Create with a time zone offset in `startsAt`, such as `+02:00` | 400 basic error (G3) | Start time misread as another time |
 
 ### Ticket types
 
@@ -137,6 +138,7 @@ Expected results are the agreed test expectations. A reference such as (G2) mark
 | TT-11 | POST and PUT with malformed JSON or without `capacity` | 400 basic error (G1, G2) | Error behaviour changes unnoticed |
 | TT-12 | Create with price 0 and capacity 1 | 201 | Lowest valid values refused |
 | TT-13 | List ticket types for an event with none | 200; empty array | Empty list treated as not found |
+| TT-14 | Create with a `capacity` of `1.5` | 400; skipped while defect G6 exists (section 11.2) | Capacity changed without warning |
 
 ### Claims
 
@@ -262,7 +264,7 @@ In each case below, the API's observed behaviour contradicts its OpenAPI documen
 |---|---|---|---|
 | G1 | `capacity` is optional | 400 when it is missing | 400 |
 | G2 | The 400 body for event and ticket type POST and PUT is an `ApiError` | Basic error for malformed JSON, a non-numeric id or a missing `capacity`; `ApiError` for failed validation | Basic error in those three cases; `ApiError` for failed validation |
-| G3 | `startsAt` is a `date-time`, which requires a time zone | Local date and time, without a time zone | Local date and time, without a time zone |
+| G3 | `startsAt` is a `date-time`, which requires a time zone | Local date and time, without a time zone; `+02:00` is refused | Local date and time, without a time zone; 400 for `+02:00` |
 | G4 | No response field is marked as required | Every documented field was returned | Every documented field is required |
 | G5 | Success content type for events and ticket types is `*/*` | `application/json` | `application/json` |
 | G7 | `buyerName` and `buyerEmail` may be empty (`minLength` 0) | 400 when empty | 400 |
@@ -291,7 +293,7 @@ A client that follows the OpenAPI document can therefore have a valid value reje
 | Behaviour expected of the API | 400, because `1.5` is not an integer |
 | Impact | An event can go on sale with fewer tickets than entered, with no warning |
 | Status | Open; observed at commit `7035eb2` |
-| Automated test | None for now. A test expecting 400 would fail every run until the API is corrected, and a test expecting 201 would accept the defect as correct |
+| Automated test | **TT-14** expects 400. While the API still saves `1.5` as `1`, the test is reported as skipped, with the defect as the reason, so the defect stays visible without failing every run. Once the API is corrected, the test passes without any change. Any other response fails it |
 
 ### 11.3 Assumptions
 

@@ -11,6 +11,7 @@ import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.everyItem;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import com.frontline.tickets.apitest.support.ApiResponses;
 import com.frontline.tickets.apitest.support.ApiTestBase;
@@ -309,6 +310,22 @@ class TicketTypeApiTest extends ApiTestBase {
         .then()
                 .spec(ApiResponses.ticketTypeList())
                 .body("$", empty());
+    }
+
+    /** Skipped while the defect exists, so it stays visible in the report. Passes by itself once the API is fixed. */
+    @Test
+    @DisplayName("TT-14 A capacity that is not a whole number is refused")
+    @Description("Known API defect G6. A capacity of 1.5 should be refused, but the API saves it as 1 without a "
+            + "warning. This test is skipped until the API is fixed, and then passes by itself.")
+    void refusesAFractionalCapacity() {
+        Map<String, Object> ticketType = TestData.ticketType(1);
+        ticketType.put("capacity", 1.5);
+
+        Response response = request().body(ticketType).when().post(TICKET_TYPES, createEvent());
+
+        boolean defectStillExists = response.statusCode() == 201 && Integer.valueOf(1).equals(response.path("capacity"));
+        assumeFalse(defectStillExists, "Known defect G6: a capacity of 1.5 was accepted and saved as 1");
+        response.then().statusCode(400);
     }
 
     private static String unreadableBody(boolean malformed) {

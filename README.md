@@ -47,13 +47,13 @@ api-testing-b-frontline-tickets/
 
 | Test class | Scenarios |
 |---|---|
-| `EventApiTest` | EV-01 to EV-11 |
-| `TicketTypeApiTest` | TT-01 to TT-13 |
+| `EventApiTest` | EV-01 to EV-12 |
+| `TicketTypeApiTest` | TT-01 to TT-14 |
 | `ClaimApiTest` | CL-01, CL-02, CL-11 to CL-18 |
 | `ClaimRetryTest` | CL-03 to CL-07, including the **retry-safety proof, CL-03** |
 | `ClaimSoldOutTest` | CL-08 to CL-10, including the **sold-out proof, CL-08** |
 
-The 42 scenarios run as 92 test cases, because some are repeated with different values.
+The 44 scenarios run as 94 test cases, because some are repeated with different values. Expect 93 to pass and one, TT-14, to be **skipped**: it stands for a known defect in the API and passes by itself once that is fixed.
 
 ## Run with Docker
 
@@ -135,7 +135,7 @@ Both scripts build the Allure report automatically, even when tests fail. A fail
 
 Every test shows its scenario ID, why it matters, its result, and the requests and responses behind it. The report page loads Allure's own Google Analytics script, which this Allure version cannot turn off.
 
-[`sample-report/allure-report.html`](sample-report/allure-report.html) is a sample of a passing run. Download it and open it in a browser, because GitHub shows HTML files as text.
+[`sample-report/allure-report.html`](sample-report/allure-report.html) is a sample of a run without failures. Download it and open it in a browser, because GitHub shows HTML files as text.
 
 This is how a failure looks. CL-08 ran against a copy of the API whose stock check had been removed on purpose. The API issued a ticket (201) where it should have refused (409):
 
@@ -189,8 +189,10 @@ npx newman@6.2.3 run postman/frontline-tickets.postman_collection.json -e postma
 
 **What was found**
 
-- One likely API defect, **G6**: a `capacity` of `1.5` is accepted and saved as `1`. It is reported, not tested.
-- Six differences between the OpenAPI document and the API, **G1 to G5 and G7**.
+- One likely API defect, **G6**: a `capacity` of `1.5` is accepted and saved as `1`. TT-14 tests it and is reported as skipped until the API is fixed.
+- Six differences between the OpenAPI document and the API, **G1 to G5 and G7**. The tests cover all six and expect what the API really does.
+
+[TESTPLAN.md](TESTPLAN.md), section 11, has the details.
 
 **Can the tests fail?** The suite was run against nine copies of the API, each with one deliberate defect, such as no retry check, no stock check or no row lock. Every defect was caught. A copy with extra response fields passed, as intended. The pipeline was checked the same way:
 
