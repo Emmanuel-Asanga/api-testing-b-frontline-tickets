@@ -1,0 +1,104 @@
+# Tests the Frontline Tickets API. The API lives in its own public repository, which is only read.
+name: API tests
+
+on:
+  push:
+  # Tests the result of merging the pull request, not only the branch.
+  pull_request:
+  # A push to the API repository does not start this workflow, so its latest version is also tested every night.
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      api_ref:
+        description: API branch, tag or commit to test
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    name: Test the API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: api-testing-b-frontline-tickets
+
+    steps:
+      # The two repositories sit side by side, as on a developer's machine.
+      - name: Check out the tests
+        uses: actions/checkout@v7
+        with:
+          path: api-testing-b-frontline-tickets
+          persist-credentials: false
+
+      - name: Check out the API
+        id: api
+        uses: actions/checkout@v7
+        with:
+          repository: Emmanuel-Asanga/spring-web-b-frontline-tickets
+          ref: ${{ inputs.api_ref || 'main' }}
+          path: spring-web-b-frontline-tickets
+          persist-credentials: false
+
+      - name: Record the API commit
+        env:
+          API_COMMIT: ${{ steps.api.outputs.commit }}
+        run: |
+          echo "API commit under test: $API_COMMIT"
+          {
+            echo "## Frontline Tickets API tests"
+            echo "API commit: [\`$API_COMMIT\`](https://github.com/Emmanuel-Asanga/spring-web-b-frontline-tickets/commit/$API_COMMIT)"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Restore Docker layers and dependencies
+        uses: actions/cache@v6
+        with:
+          path: api-testing-b-frontline-tickets/.docker-cache
+          key: docker-${{ hashFiles('*/pom.xml', '*/Dockerfile', '*/docker/*', '*/allurerc.json') }}
+
+      # GitHub's default Docker builder cannot save layers to a folder.
+      - name: Prepare the Docker builder
+        run: docker buildx create --use
+
+      # Starts PostgreSQL and the API, waits until both are ready, runs the suite and builds the report.
+      # The step fails if a test fails, if the API does not start or if the report is missing.
+      - name: Run the tests
+        id: tests
+        env:
+          COMPOSE_FILE: compose.yaml:compose.ci.yaml
+        run: bash scripts/run-in-docker.sh
+
+      # The remaining steps also run after a failure. They do not change the result of the job.
+      - name: Summarise the result
+        if: ${{ !cancelled() }}
+        env:
+          RESULT: ${{ steps.tests.outcome }}
+        run: |
+          echo "Result: **$RESULT**. Download **allure-report.html** below for the details." >> "$GITHUB_STEP_SUMMARY"
+          if [ -f target/allure-report/index.html ]; then
+            cp target/allure-report/index.html allure-report.html
+          fi
+
+      - name: Upload the Allure report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: api-testing-b-frontline-tickets/allure-report.html
+          archive: false
+          retention-days: 30
+
+      - name: Upload test results and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-and-logs
+          path: |
+            api-testing-b-frontline-tickets/target/allure-results
+            api-testing-b-frontline-tickets/target/surefire-reports
+            api-testing-b-frontline-tickets/target/logs
+          retention-days: 30

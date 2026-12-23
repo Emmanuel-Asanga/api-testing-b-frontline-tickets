@@ -4,7 +4,9 @@
 FROM maven:3.9.16-eclipse-temurin-21 AS build
 WORKDIR /api
 # Only the build file and source are copied, so a local .env never enters the image.
+# Dependencies are their own layer, downloaded again only when the API's pom.xml changes.
 COPY --from=api-source pom.xml ./
+RUN mvn --batch-mode --no-transfer-progress test-compile
 COPY --from=api-source src ./src
 # The API's own tests run in its own repository.
 RUN mvn --batch-mode --no-transfer-progress -DskipTests package

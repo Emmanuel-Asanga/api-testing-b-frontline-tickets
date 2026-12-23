@@ -1,6 +1,9 @@
 # Build output, test results and generated reports
 target/
 
+# Docker layers kept between pipeline runs
+.docker-cache/
+
 # Allure runtime downloaded by the Maven plugin
 .allure/
 

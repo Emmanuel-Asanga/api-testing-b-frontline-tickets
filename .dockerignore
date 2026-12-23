@@ -1,6 +1,8 @@
 .git
 .github
 .allure
+.docker-cache
+.postman
 .env
 .idea
 .vscode

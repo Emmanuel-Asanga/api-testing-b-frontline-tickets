@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts a disposable PostgreSQL and API, runs the suite, saves the API log and removes everything.
+# Starts a disposable PostgreSQL and API, runs the suite, saves the logs and removes everything.
 # Developers and the pipeline both use this script.
 #
 #   API_REPO_PATH  optional: the API repository, default ../spring-web-b-frontline-tickets
@@ -27,6 +27,7 @@ export DB_PASSWORD
 cleanup() {
   status=$?
   docker compose logs --no-color api > target/logs/api.log 2>&1 || true
+  docker compose logs --no-color postgres > target/logs/postgres.log 2>&1 || true
   docker compose --profile tests down --volumes --remove-orphans || true
   exit "$status"
 }
@@ -34,5 +35,7 @@ cleanup() {
 mkdir -p target/allure-results target/allure-report target/surefire-reports target/logs
 trap cleanup EXIT
 
-docker compose up --build --detach --wait --wait-timeout 180 api
-docker compose run --rm --build tests
+# Build everything first, so a build problem shows before anything is started.
+docker compose --profile tests build
+docker compose up --detach --wait --wait-timeout 180 api
+docker compose run --rm tests

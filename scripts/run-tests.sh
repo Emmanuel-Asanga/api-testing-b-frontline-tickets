@@ -43,6 +43,10 @@ fi
 mkdir -p "$results" "$report" target/surefire-reports
 find "$results" "$report" target/surefire-reports -mindepth 1 -delete
 
+# Allure makes attachments readable by their owner only. In Docker that owner is root, so without this
+# the user who started the container, such as the pipeline, could not open them.
+trap 'chmod -R a+rX "$results" "$report" target/surefire-reports' EXIT
+
 printf 'API.commit=%s\nAPI.address=%s\n' "$API_COMMIT_SHA" "$API_BASE_URL" > "$results/environment.properties"
 
 "${maven[@]}" test

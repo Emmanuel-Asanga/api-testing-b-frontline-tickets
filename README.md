@@ -4,7 +4,7 @@ An automated test suite for the [Frontline Tickets API](https://github.com/Emman
 
 [TESTPLAN.md](TESTPLAN.md) defines what is tested, the expected results and the known contract gaps.
 
-**Current state:** all 42 planned scenarios are automated. A Postman collection covers the main ones for manual exploration. The pipeline and a sample report have not been added yet, and the Docker setup has not been run yet.
+**Current state:** all 42 planned scenarios are automated, with a Postman collection for manual exploration and a pipeline that runs on every push. A sample report has not been added yet.
 
 ## What you need
 
@@ -35,7 +35,14 @@ In Bash, from this folder:
 bash scripts/run-in-docker.sh
 ```
 
-The script starts an empty PostgreSQL 16 database and the API, waits until both are ready, runs the suite, and removes everything afterwards. The pipeline will use the same script.
+The script starts an empty PostgreSQL 16 database and the API, waits until both are ready, runs the suite, and removes everything afterwards. The pipeline uses the same script.
+
+| File | Responsibility |
+|---|---|
+| `Dockerfile` | Runs **only the test suite**, against the address in `API_BASE_URL` |
+| `docker/api.Dockerfile` | Builds the API from its own, unchanged repository |
+| `compose.yaml` | Starts PostgreSQL, the API and the suite in the right order. The suite reaches the API as `http://api:8080`, because `localhost` inside a container is the container itself |
+| `scripts/run-in-docker.sh` | Runs all of it, keeps the logs and cleans up |
 
 ## Run without Docker
 
@@ -119,9 +126,22 @@ All settings are environment variables. None are stored in the test code.
 | Allure report: one HTML file, opened with a double-click | `target/allure-report/index.html` |
 | Raw Allure results | `target/allure-results/` |
 | JUnit results | `target/surefire-reports/` |
-| API log (Docker runs) | `target/logs/api.log` |
+| API and PostgreSQL logs (Docker runs) | `target/logs/` |
 
 The report is built even when tests fail. A failed test still makes the script fail.
+
+## Pipeline
+
+`.github/workflows/api-tests.yml` checks out this repository and the public API repository, then runs `scripts/run-in-docker.sh`. It starts:
+
+- on every push to this repository
+- on every pull request, where it tests the result of the merge
+- every night, against the latest `main` of the API
+- by hand, from **Actions > API tests > Run workflow**, against any API branch, tag or commit
+
+A push to the API repository does **not** start it. Run it by hand before releasing an API change.
+
+The run page shows the API commit and the result. Below them are two downloads, kept for 30 days: **allure-report.html**, which opens in any browser, and **test-results-and-logs**. Both are saved even when tests fail, and a failed test always fails the run.
 
 ## Versions
 
