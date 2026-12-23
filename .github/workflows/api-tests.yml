@@ -3,6 +3,8 @@ name: API tests
 
 on:
   push:
+  # Tests the result of merging the pull request, not only the branch.
+  pull_request:
   # A push to the API repository does not start this workflow, so its latest version is also tested every night.
   schedule:
     - cron: "17 3 * * *"

@@ -135,6 +135,7 @@ The report is built even when tests fail. A failed test still makes the script f
 `.github/workflows/api-tests.yml` checks out this repository and the public API repository, then runs `scripts/run-in-docker.sh`. It starts:
 
 - on every push to this repository
+- on every pull request, where it tests the result of the merge
 - every night, against the latest `main` of the API
 - by hand, from **Actions > API tests > Run workflow**, against any API branch, tag or commit
 
