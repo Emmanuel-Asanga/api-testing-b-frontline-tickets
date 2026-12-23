@@ -242,15 +242,13 @@ The OpenAPI document lists these fields, except for the basic error, but marks n
 
 ## 10. CI/CD and reporting
 
-The following is planned and not yet built.
+- **Docker.** A Dockerfile packages the suite so that it can run against any reachable API address. Docker Compose starts PostgreSQL and the API for it.
+- **GitHub Actions.** On every push, the workflow checks out this repository and the public API repository, records the exact API commit SHA, starts PostgreSQL, builds and starts the API, waits until it is ready, and runs the suite. Any test failure fails the build.
+- **Traceability.** The pipeline tests the latest `main` branch of the API. Every run shows the tested API commit SHA in the workflow output and the Allure report, so each result can be traced to one version.
+- **Artifacts.** Test results, logs and the Allure report are published for every run, including failed runs.
+- **Allure.** The report is generated automatically and shows the status of every scenario, with failure details. A sample will be included in this repository.
 
-- **Docker.** A Dockerfile will package the suite so that it can run against any reachable API address.
-- **GitHub Actions.** On every push, the workflow will check out this repository and the public API repository, record the exact API commit SHA, start PostgreSQL, build and start the API, wait until it is ready, and run the suite. Any test failure will fail the build.
-- **Traceability.** The pipeline tests the latest `main` branch of the API. Every run will show the tested API commit SHA in the workflow output and the Allure report, so each result can be traced to one version.
-- **Artifacts.** Test results and the Allure report will be published for every run, including failed runs.
-- **Allure.** The report will be generated automatically and show the status of every scenario, with failure details. A sample will be included in this repository.
-
-**Limitation.** A push to the API repository does not start this workflow. Scheduled and manual runs are planned to reduce the delay before a regression is noticed.
+**Limitation.** A push to the API repository does not start this workflow. A nightly run and a manual run reduce the delay before a regression is noticed.
 
 ## 11. Contract gaps, defects and assumptions
 
