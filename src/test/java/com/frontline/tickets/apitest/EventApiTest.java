@@ -15,6 +15,7 @@ import static org.hamcrest.Matchers.hasItems;
 import com.frontline.tickets.apitest.support.ApiResponses;
 import com.frontline.tickets.apitest.support.ApiTestBase;
 import com.frontline.tickets.apitest.support.TestData;
+import io.qameta.allure.Description;
 import io.restassured.http.Method;
 import io.restassured.response.Response;
 import java.util.List;
@@ -30,6 +31,8 @@ class EventApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("EV-01 Events are listed in id order")
+    @Description("The website shows events from this list, so none may be missing and the order must stay "
+            + "the same.")
     void listsEvents() {
         int first = createEvent();
         int second = createEvent();
@@ -48,6 +51,7 @@ class EventApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("EV-02 An event can be read")
+    @Description("Every detail of the event must come back exactly as it was entered.")
     void readsAnEvent() {
         Map<String, Object> event = TestData.event();
         int id = createEvent(event);
@@ -65,6 +69,7 @@ class EventApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("EV-03 A new event is saved and its Location leads to it")
+    @Description("A new event must really be stored, and the address returned for it must work.")
     void createsAnEvent() {
         Map<String, Object> event = TestData.event();
 
@@ -89,6 +94,7 @@ class EventApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("EV-04 Every field of an event can be replaced")
+    @Description("An update must be stored, not only confirmed. The event is read again to prove it.")
     void updatesAnEvent() {
         int id = createEvent();
         Map<String, Object> changes =
@@ -117,6 +123,7 @@ class EventApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("EV-05 A deleted event can no longer be read")
+    @Description("A deleted event must be gone when it is read again.")
     void deletesAnEvent() {
         int id = createEvent();
 
@@ -131,6 +138,8 @@ class EventApiTest extends ApiTestBase {
             "venue, missing", "venue, ''", "venue, '   '",
             "startsAt, missing"})
     @DisplayName("EV-06 Invalid new events are refused")
+    @Description("An event without a name, venue or start time must be refused, and the error must name "
+            + "the field at fault.")
     void refusesAnInvalidEvent(String field, String value) {
         Map<String, Object> event = TestData.event();
         event.put(field, value);
@@ -145,6 +154,7 @@ class EventApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("EV-07 A refused update leaves the event unchanged")
+    @Description("Invalid data must never overwrite a valid event.")
     void refusesAnInvalidUpdate() {
         Map<String, Object> event = TestData.event();
         int id = createEvent(event);
@@ -169,6 +179,8 @@ class EventApiTest extends ApiTestBase {
     @ParameterizedTest(name = "EV-08 {0} an unknown event returns 404")
     @EnumSource(value = Method.class, names = {"GET", "PUT", "DELETE"})
     @DisplayName("EV-08 Unknown events are not found")
+    @Description("A request for an event that does not exist must get a clear 'not found' and must not "
+            + "create anything.")
     void doesNotFindAnUnknownEvent(Method method) {
         int unknown = unknownEvent();
 
@@ -182,6 +194,7 @@ class EventApiTest extends ApiTestBase {
     @ParameterizedTest(name = "EV-09 {0} with a non-numeric id returns 400")
     @EnumSource(value = Method.class, names = {"GET", "PUT", "DELETE"})
     @DisplayName("EV-09 Non-numeric event ids are refused")
+    @Description("A mistyped id must be refused as a bad request, not cause a server error.")
     void refusesANonNumericId(Method method) {
         requestFor(method, TestData.event())
         .when()
@@ -192,6 +205,8 @@ class EventApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("EV-10 A malformed body is refused by POST")
+    @Description("Unreadable JSON must be refused as a bad request, not cause a server error. The error "
+            + "body differs from the OpenAPI document (contract gap G2).")
     void refusesMalformedJsonOnCreate() {
         request()
                 .body(MALFORMED_JSON)
@@ -203,6 +218,8 @@ class EventApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("EV-10 A malformed body is refused by PUT")
+    @Description("Unreadable JSON must be refused as a bad request, not cause a server error. The error "
+            + "body differs from the OpenAPI document (contract gap G2).")
     void refusesMalformedJsonOnUpdate() {
         int id = createEvent();
 
@@ -216,6 +233,7 @@ class EventApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("EV-11 Deleting an event removes its ticket types")
+    @Description("No ticket type may remain on sale for an event that no longer exists.")
     void deletingAnEventRemovesItsTicketTypes() {
         int event = createEvent();
         int ticketType = createTicketType(event, 10);

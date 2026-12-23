@@ -13,6 +13,7 @@ import com.frontline.tickets.apitest.support.ApiResponses;
 import com.frontline.tickets.apitest.support.ApiTestBase;
 import com.frontline.tickets.apitest.support.ConcurrentRequests;
 import io.qameta.allure.Allure;
+import io.qameta.allure.Description;
 import io.restassured.response.Response;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +31,10 @@ class ClaimRetryTest extends ApiTestBase {
 
     @Test
     @DisplayName("CL-03 Retrying a claim never issues a second ticket")
+    @Description("The key retry-safety proof. A buyer whose connection fails may send the same claim "
+            + "again. There are 2 tickets: buyer A claims one and retries three times, then buyer B "
+            + "must still get the other. If any retry had issued a second ticket, none would be left "
+            + "for buyer B.")
     void retryNeverIssuesASecondTicket() {
         String key = newKey();
         Map<String, Object> buyerA = buyer("Ama Mensah");
@@ -55,6 +60,8 @@ class ClaimRetryTest extends ApiTestBase {
 
     @Test
     @DisplayName("CL-04 A buyer who retries after the event sells out still gets the original ticket")
+    @Description("A buyer who already holds a ticket must never be told 'sold out' because the first "
+            + "answer was lost.")
     void retryAfterSellOutReturnsTheOriginalTicket() {
         int event = createEvent();
         int ticketType = createTicketType(event, 1);
@@ -70,6 +77,8 @@ class ClaimRetryTest extends ApiTestBase {
 
     @Test
     @DisplayName("CL-05 Identical claims sent at the same time issue one ticket")
+    @Description("20 copies of one claim arrive together, as when a buyer clicks repeatedly. They must "
+            + "result in one ticket.")
     void simultaneousRetriesIssueOneTicket() throws Exception {
         int copies = 20;
         int event = createEvent();
@@ -91,6 +100,7 @@ class ClaimRetryTest extends ApiTestBase {
 
     @Test
     @DisplayName("CL-06 A key cannot be reused by a different buyer")
+    @Description("One buyer must never receive another buyer's ticket by sending the same key.")
     void refusesAReusedKey() {
         int event = createEvent();
         int ticketType = createTicketType(event, 2);
@@ -106,6 +116,7 @@ class ClaimRetryTest extends ApiTestBase {
 
     @Test
     @DisplayName("CL-07 The same buyer can buy a second ticket with a new key")
+    @Description("Protection against retries must not block a real second purchase.")
     void newKeyIsANewPurchase() {
         int event = createEvent();
         int ticketType = createTicketType(event, 2);
