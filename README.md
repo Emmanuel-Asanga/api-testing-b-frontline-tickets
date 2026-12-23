@@ -20,10 +20,12 @@ SpringBoot/
 |---|---|---|
 | Git and Bash (Git Bash on Windows) | Yes | Yes |
 | Docker with Compose | Yes | No |
-| JDK 21 | No | Yes |
+| JDK 21 or later | No | Yes |
 | PostgreSQL | No, version 16 runs in a container | Yes, a local installation |
 
-Maven does not need to be installed for this project: the `mvnw` wrapper downloads the right version.
+Maven does not need to be installed for this project: the `mvnw` wrapper downloads the right version. Starting the API without Docker does need Maven, because the API has no wrapper.
+
+The suite is built for Java 21, which is also the version used in Docker.
 
 ## Run with Docker
 
@@ -45,13 +47,29 @@ Use a separate database. **Never use `frontline_tickets`**, because the claims c
 psql -U postgres -h localhost -c "CREATE DATABASE frontline_tickets_apitest OWNER frontline"
 ```
 
-**2. Start the API** in Bash, from the API's folder. It reads the database password from its own `.env` file:
+**2. Start the API** from the API's folder, `spring-web-b-frontline-tickets`, not from this one. It reads the database password from its own `.env` file.
+
+PowerShell:
+
+```powershell
+cd ..\spring-web-b-frontline-tickets
+$env:SERVER_PORT = "8081"
+$env:DB_URL = "jdbc:postgresql://localhost:5432/frontline_tickets_apitest"
+mvn spring-boot:run
+```
+
+These settings last until the PowerShell window is closed, so use a different window for normal API development.
+
+Bash:
 
 ```bash
+cd ../spring-web-b-frontline-tickets
 SERVER_PORT=8081 DB_URL=jdbc:postgresql://localhost:5432/frontline_tickets_apitest mvn spring-boot:run
 ```
 
-**3. Run the suite** in a second Bash window, from this folder:
+Before running any tests, check that the `Database:` line in the startup output ends in `frontline_tickets_apitest`.
+
+**3. Run the suite** in a separate Bash window, from this folder:
 
 ```bash
 API_COMMIT_SHA=$(git -C ../spring-web-b-frontline-tickets rev-parse HEAD) bash scripts/run-tests.sh
