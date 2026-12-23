@@ -2,6 +2,8 @@
 
 An automated test suite for the [Frontline Tickets API](https://github.com/Emmanuel-Asanga/spring-web-b-frontline-tickets). It checks the running API over HTTP and never changes its source code.
 
+**[Latest test report](https://emmanuel-asanga.github.io/api-testing-b-frontline-tickets/)**: the newest run on `main`.
+
 [TESTPLAN.md](TESTPLAN.md) defines what is tested, the expected results and the known contract gaps.
 
 **Current state:** all 42 planned scenarios are automated, with a Postman collection for manual exploration and a pipeline that runs on every push. A sample report has not been added yet.
@@ -142,6 +144,8 @@ The report is built even when tests fail. A failed test still makes the script f
 A push to the API repository does **not** start it. Run it by hand before releasing an API change.
 
 The run page shows the API commit and the result. Below them are two downloads, kept for 30 days: **allure-report.html**, which opens in any browser, and **test-results-and-logs**. Both are saved even when tests fail, and a failed test always fails the run.
+
+Runs on `main` also publish the report to the [report page](https://emmanuel-asanga.github.io/api-testing-b-frontline-tickets/), including reports with failures. The link never changes, and anyone can open it. If a run stops before the tests start, the page keeps the previous report, so check its date. This needs **Settings > Pages > Source** set to **GitHub Actions**.
 
 ## Versions
 

@@ -245,7 +245,7 @@ The OpenAPI document lists these fields, except for the basic error, but marks n
 - **Docker.** A Dockerfile packages the suite so that it can run against any reachable API address. Docker Compose starts PostgreSQL and the API for it.
 - **GitHub Actions.** On every push and pull request, the workflow checks out this repository and the public API repository, records the exact API commit SHA, starts PostgreSQL, builds and starts the API, waits until it is ready, and runs the suite. Any test failure fails the build.
 - **Traceability.** The pipeline tests the latest `main` branch of the API. Every run shows the tested API commit SHA in the workflow output and the Allure report, so each result can be traced to one version.
-- **Artifacts.** Test results, logs and the Allure report are published for every run, including failed runs.
+- **Artifacts.** Test results, logs and the Allure report are published for every run, including failed runs. The report of the latest run on `main` is also published as a web page on GitHub Pages.
 - **Allure.** The report is generated automatically and shows the status of every scenario, with failure details. A sample will be included in this repository.
 
 **Limitation.** A push to the API repository does not start this workflow. A nightly run and a manual run reduce the delay before a regression is noticed.

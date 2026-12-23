@@ -22,6 +22,8 @@ jobs:
     name: Test the API
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      report-page: ${{ steps.report-page.outputs.ready }}
     defaults:
       run:
         shell: bash
@@ -102,3 +104,46 @@ jobs:
             api-testing-b-frontline-tickets/target/surefire-reports
             api-testing-b-frontline-tickets/target/logs
           retention-days: 30
+
+      # The public page always shows main tested against the API's main. Branches, pull requests and manual
+      # runs against another API version keep their report as a download only.
+      - name: Prepare the report page
+        id: report-page
+        if: >-
+          ${{ !cancelled() && github.ref == 'refs/heads/main' && (inputs.api_ref || 'main') == 'main'
+          && hashFiles('api-testing-b-frontline-tickets/target/allure-report/index.html') != '' }}
+        run: |
+          mkdir report-page
+          cp target/allure-report/index.html report-page/
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the report page
+        if: ${{ !cancelled() && steps.report-page.outputs.ready == 'true' }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: api-testing-b-frontline-tickets/report-page
+
+  # Also runs when tests failed, because that is when the report matters most. The workflow still fails.
+  publish-report:
+    name: Publish the report
+    needs: api-tests
+    if: ${{ !cancelled() && needs.api-tests.outputs.report-page == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: report-page
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+      - name: Show the link
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: echo "Report page - $PAGE_URL" >> "$GITHUB_STEP_SUMMARY"
