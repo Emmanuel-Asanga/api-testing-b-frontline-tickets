@@ -4,7 +4,7 @@ An automated test suite for the [Frontline Tickets API](https://github.com/Emman
 
 [TESTPLAN.md](TESTPLAN.md) defines what is tested, the expected results and the known contract gaps.
 
-**Current state:** the build and the test environment are set up. The tests and the pipeline have not been added yet.
+**Current state:** all 42 planned scenarios are automated. The Postman collection, the pipeline and a sample report have not been added yet, and the Docker setup has not been run yet.
 
 ## What you need
 
@@ -74,6 +74,18 @@ Before running any tests, check that the `Database:` line in the startup output 
 ```bash
 API_COMMIT_SHA=$(git -C ../spring-web-b-frontline-tickets rev-parse HEAD) bash scripts/run-tests.sh
 ```
+
+## The tests
+
+| Class | Scenarios |
+|---|---|
+| `EventApiTest` | EV-01 to EV-11 |
+| `TicketTypeApiTest` | TT-01 to TT-13 |
+| `ClaimApiTest` | CL-01, CL-02, CL-11 to CL-18 |
+| `ClaimRetryTest` | CL-03 to CL-07, including the **retry-safety proof, CL-03** |
+| `ClaimSoldOutTest` | CL-08 to CL-10, including the **sold-out proof, CL-08** |
+
+Every test shows its scenario ID in the report. Some scenarios run several times with different values. Shared code is in the `support` package, and the response schemas are in `src/test/resources/schemas`.
 
 ## Settings
 

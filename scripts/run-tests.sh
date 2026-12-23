@@ -10,7 +10,14 @@ cd "$(dirname "$0")/.."
 export API_BASE_URL="${API_BASE_URL:-http://localhost:8081}"
 : "${API_COMMIT_SHA:?Set API_COMMIT_SHA to the commit of the API being tested}"
 
-read -r -a maven <<< "${MAVEN_CMD:-sh ./mvnw}"
+if [ -n "${MAVEN_CMD:-}" ]; then
+  read -r -a maven <<< "$MAVEN_CMD"
+else
+  case "$(uname -s)" in
+    *_NT*) maven=(./mvnw.cmd) ;; # Windows: Git Bash and MSYS2
+    *) maven=(sh ./mvnw) ;;
+  esac
+fi
 maven+=(--batch-mode --no-transfer-progress)
 results=target/allure-results
 report=target/allure-report
@@ -42,7 +49,7 @@ printf 'API.commit=%s\nAPI.address=%s\n' "$API_COMMIT_SHA" "$API_BASE_URL" > "$r
 test_status=$?
 
 if ! ls "$results"/*-result.json > /dev/null 2>&1; then
-  echo "ERROR: no test results were produced, so there is nothing to report" >&2
+  echo "ERROR: no test ran, so there is nothing to report. See the messages above" >&2
   [ "$test_status" -ne 0 ] && exit "$test_status"
   exit 1
 fi
