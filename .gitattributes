@@ -4,3 +4,6 @@
 *.sh   text eol=lf
 mvnw   text eol=lf
 *.cmd  text eol=crlf
+
+# A generated file: kept exactly as built, and hidden in diffs and language statistics.
+sample-report/*.html -text -diff linguist-generated
