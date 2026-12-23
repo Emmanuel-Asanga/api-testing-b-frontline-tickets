@@ -243,4 +243,20 @@ class EventApiTest extends ApiTestBase {
         request().when().get(TICKET_TYPE, event, ticketType).then().spec(ApiResponses.notFound());
         request().when().get(TICKET_TYPES, event).then().spec(ApiResponses.notFound());
     }
+
+    @Test
+    @DisplayName("EV-12 A start time with a time zone offset is refused")
+    @Description("Start times are local to the venue. An offset such as +02:00 must be refused, not "
+            + "misread as another time. The OpenAPI document allows it (contract gap G3).")
+    void refusesAStartTimeWithAnOffset() {
+        Map<String, Object> event = TestData.event();
+        event.put("startsAt", "2099-06-01T20:15:30+02:00");
+
+        request()
+                .body(event)
+        .when()
+                .post(EVENTS)
+        .then()
+                .spec(ApiResponses.basicError("/api/events"));
+    }
 }
