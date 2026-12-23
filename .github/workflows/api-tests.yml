@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       report-page: ${{ steps.report-page.outputs.ready }}
+      api-commit: ${{ steps.api.outputs.commit }}
     defaults:
       run:
         shell: bash
@@ -138,6 +139,7 @@ jobs:
     permissions:
       pages: write
       id-token: write
+      issues: write # to post the link that GitHub emails
     concurrency:
       group: report-page
     environment:
@@ -152,3 +154,30 @@ jobs:
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: echo "Report page - $PAGE_URL" >> "$GITHUB_STEP_SUMMARY"
+
+      # GitHub emails people who are mentioned in a comment, so no mail server or password is needed.
+      # Every report is a comment on one issue, which may be closed. A failure here does not fail the run.
+      - name: Email the link to the repository owner
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULT: ${{ needs.api-tests.result == 'success' && 'no failures' || 'failed' }}
+          API_COMMIT: ${{ needs.api-tests.outputs.api-commit }}
+        run: |
+          title="Test reports"
+          issue=$(gh issue list --state all --limit 100 --json number,title,author \
+            --jq "map(select(.title == \"$title\" and .author.is_bot)) | .[0].number // empty")
+          if [ -z "$issue" ]; then
+            url=$(gh issue create --title "$title" --body "The pipeline posts a link here for every report it publishes.")
+            issue=${url##*/}
+          fi
+          gh issue comment "$issue" --body "@$OWNER A new test report is ready: $PAGE_URL
+
+          - Result: **$RESULT**
+          - API commit: $API_COMMIT
+          - Run: $RUN_URL"
