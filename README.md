@@ -147,7 +147,7 @@ This is how a failure looks. CL-08 ran against a copy of the API whose stock che
 
 - on every push to this repository
 - on every pull request, where it tests the result of the merge
-- for every new commit on the API's `main`, found by `watch-api.yml`, which looks about every 15 minutes
+- when the API's `main` has a new commit, found by `watch-api.yml`, which looks about every 15 minutes
 - every night, against the latest `main` of the API, as a backup
 - by hand, from **Actions > API tests > Run workflow**, against any API branch, tag or commit
 
@@ -196,7 +196,7 @@ npx newman@6.2.3 run postman/frontline-tickets.postman_collection.json -e postma
 
 **Can the tests fail?** The suite was run against nine copies of the API, each with one deliberate defect, such as no retry check, no stock check or no row lock. Every defect was caught. A copy with extra response fields passed, as intended. The pipeline was checked the same way:
 
-- [Passing run](https://github.com/Emmanuel-Asanga/api-testing-b-frontline-tickets/actions/runs/51279452526): 92 passed
+- [Passing run](https://github.com/Emmanuel-Asanga/api-testing-b-frontline-tickets/actions/runs/51308240555): 93 passed and 1 skipped, the known defect
 - [Deliberately failing run](https://github.com/Emmanuel-Asanga/api-testing-b-frontline-tickets/actions/runs/51292777207): one wrong expectation in CL-08 turned the whole run red
 
 **Limits**
