@@ -15,6 +15,7 @@ import com.frontline.tickets.apitest.support.ApiTestBase;
 import com.frontline.tickets.apitest.support.ConcurrentRequests;
 import com.frontline.tickets.apitest.support.TestData;
 import io.qameta.allure.Allure;
+import io.qameta.allure.Description;
 import io.restassured.response.Response;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -26,6 +27,9 @@ class ClaimSoldOutTest extends ApiTestBase {
 
     @Test
     @DisplayName("CL-08 A sold-out event refuses a claim and issues no ticket")
+    @Description("The key sold-out proof. The only ticket is taken, so buyer B must be refused. One ticket "
+            + "is then added: buyer C must get it and buyer D must not. If the refused claim had been "
+            + "stored, buyer C would be refused too.")
     void soldOutEventRefusesAClaim() {
         int event = createEvent();
         int ticketType = Allure.step("Given an event with one ticket, claimed by buyer A", () -> {
@@ -50,6 +54,7 @@ class ClaimSoldOutTest extends ApiTestBase {
 
     @Test
     @DisplayName("CL-09 Buyers claiming at the same time cannot oversell an event")
+    @Description("20 buyers compete for 3 tickets at the same moment. Exactly 3 may succeed.")
     void simultaneousClaimsNeverOversell() throws Exception {
         int capacity = 3;
         int buyers = 20;
@@ -72,6 +77,7 @@ class ClaimSoldOutTest extends ApiTestBase {
 
     @Test
     @DisplayName("CL-10 Lowering the capacity below the tickets issued refuses new claims")
+    @Description("Changing the capacity must not make the API forget the tickets it has already sold.")
     void loweredCapacityRefusesNewClaims() {
         int event = createEvent();
         int ticketType = createTicketType(event, 3);
