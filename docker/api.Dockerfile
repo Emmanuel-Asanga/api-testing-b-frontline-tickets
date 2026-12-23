@@ -2,6 +2,9 @@
 # compose.yaml supplies that repository as the build context named "api-source".
 
 FROM maven:3.9.16-eclipse-temurin-21 AS build
+# Maven Central sometimes answers "429 Too Many Requests" to shared machines such as GitHub's.
+# Retry for up to three minutes, instead of Maven's usual 30 seconds.
+ENV MAVEN_ARGS=-Daether.connector.http.retryHandler.count=8
 WORKDIR /api
 # Only the build file and source are copied, so a local .env never enters the image.
 # Dependencies are their own layer, downloaded again only when the API's pom.xml changes.
