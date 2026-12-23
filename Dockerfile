@@ -1,12 +1,19 @@
-# The API test suite. Set API_BASE_URL and API_COMMIT_SHA when running it.
+# Runs the API test suite only. compose.yaml starts the API and its database.
+#
+#   API_BASE_URL    address of the API as seen from this container. localhost here means the container
+#                   itself, so use a service name such as http://api:8080 on a shared Docker network
+#   API_COMMIT_SHA  required: commit of the API being tested, shown in the report
 FROM maven:3.9.16-eclipse-temurin-21
 WORKDIR /suite
 ENV MAVEN_CMD=mvn
 
+# Dependencies and the Allure runtime are their own layer, downloaded again only when these files change.
 COPY pom.xml allurerc.json ./
+RUN mvn --batch-mode --no-transfer-progress test-compile allure:install
+
 COPY scripts ./scripts
 COPY src ./src
-# Download the dependencies and the Allure runtime now, so test runs start quickly.
-RUN mvn --batch-mode --no-transfer-progress test-compile allure:install
+# Fail the build, not the test run, if the tests do not compile.
+RUN mvn --batch-mode --no-transfer-progress test-compile
 
 ENTRYPOINT ["bash", "scripts/run-tests.sh"]

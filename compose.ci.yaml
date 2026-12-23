@@ -1,0 +1,11 @@
+# Added to compose.yaml in the pipeline: keeps built image layers, including downloaded dependencies,
+# in a folder that GitHub Actions saves between runs.
+services:
+  api:
+    build:
+      cache_from: ["type=local,src=.docker-cache/api"]
+      cache_to: ["type=local,dest=.docker-cache/api,mode=max"]
+  tests:
+    build:
+      cache_from: ["type=local,src=.docker-cache/tests"]
+      cache_to: ["type=local,dest=.docker-cache/tests,mode=max"]
