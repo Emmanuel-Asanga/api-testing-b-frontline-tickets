@@ -73,7 +73,7 @@ The Success and Errors columns list the statuses stated in the OpenAPI document.
 | GET | `/api/events/{eventId}/ticket-types/{id}` | Read a ticket type | 200 | 400, 404 | TT-02, TT-05, TT-08 to TT-10 |
 | PUT | `/api/events/{eventId}/ticket-types/{id}` | Replace a ticket type | 200 | 400, 404 | TT-04, TT-07 to TT-11, CL-10 |
 | DELETE | `/api/events/{eventId}/ticket-types/{id}` | Remove a ticket type | 204 | 400, 404 | TT-05, TT-08 to TT-10 |
-| POST | `/api/events/{eventId}/ticket-types/{ticketTypeId}/claims` | Claim one ticket | 201 + `Location` | 400, 404, 409 | CL-01, CL-03 to CL-16 |
+| POST | `/api/events/{eventId}/ticket-types/{ticketTypeId}/claims` | Claim one ticket | 201 + `Location` | 400, 404, 409 | CL-01, CL-03 to CL-16, CL-19, CL-20 |
 | GET | `/api/claims/{claimId}` | Read a claim | 200 | 400, 404 | CL-02, CL-17, CL-18 |
 
 Claims cannot be changed or deleted through the API, so PUT and DELETE are covered on events and ticket types.
@@ -149,7 +149,7 @@ Expected results are the agreed test expectations. A reference such as (G2) mark
 | **CL-03** | **Retry the same claim** | **Section 6** | **Duplicate tickets** |
 | CL-04 | Retry a successful claim after the tickets sell out | 201; original claim | Ticket holder told "sold out" |
 | CL-05 | Send 20 identical claims at once (capacity 2) | All 201 with one claim id; one ticket left | Duplicates when requests overlap |
-| CL-06 | Reuse a key with a different buyer | 409 `ApiError` about the key | Buyer receives another buyer's ticket |
+| CL-06 | Reuse a key with a different buyer, or for a different ticket type | 409 `ApiError` about the key; no ticket used | Buyer receives another buyer's ticket, or the wrong ticket |
 | CL-07 | Same buyer claims again with a new key | 201; a different claim | Genuine second purchase blocked |
 | **CL-08** | **Claim a sold-out ticket** | **Section 7** | **Overselling** |
 | CL-09 | 20 buyers claim 3 tickets at once | Exactly 3 receive 201 and 17 receive 409 | Overselling when requests overlap |
@@ -162,6 +162,17 @@ Expected results are the agreed test expectations. A reference such as (G2) mark
 | CL-16 | Unknown event, unknown ticket type, or another event's ticket type | 404 `ApiError` | Ticket issued for the wrong event |
 | CL-17 | Read an unknown claim; read with a non-numeric id | 404 `ApiError`; 400 `ApiError` | Lookup causes a server error |
 | CL-18 | Edit, then delete, the event and ticket type of a claim | Claim still returns its original values | Purchase history lost |
+| CL-19 | Send a refused claim again with the same key, once a ticket is available | 409 sold out, then 201 | Buyer blocked by an earlier refusal |
+| CL-20 | Retry a successful claim after its ticket type is deleted | 201; original claim | Ticket holder told "not found" |
+
+### OpenAPI document
+
+| ID | Scenario | Expected result | Regression detected |
+|---|---|---|---|
+| OA-01 | Compare the documented operations and statuses with section 4 | All still documented | Operation or status removed or renamed |
+| OA-02 | Compare the documented response fields with section 8 | All still documented, with the same type | Field removed, renamed or retyped |
+
+Additions do not break clients, so they do not fail these tests. They are attached to the report, as a reminder that they have no tests yet.
 
 **Execution notes**
 
@@ -297,5 +308,6 @@ A client that follows the OpenAPI document can therefore have a valid value reje
 
 ### 11.3 Assumptions
 
+- CL-20 is agreed from the API's source code and observed behaviour. The OpenAPI document promises that a retry returns the original claim, but does not mention a deleted ticket type.
 - If a test reveals another genuine API defect, it is reported in section 11.2 and the test is not weakened to pass.
 - Observed behaviour was recorded at commit `7035eb2`. A later commit on `main` may behave differently; a resulting test failure is investigated before any expectation is changed.

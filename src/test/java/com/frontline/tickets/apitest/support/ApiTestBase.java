@@ -8,6 +8,7 @@ import static com.frontline.tickets.apitest.support.ApiRequests.TICKET_TYPE;
 import static com.frontline.tickets.apitest.support.ApiRequests.TICKET_TYPES;
 import static com.frontline.tickets.apitest.support.ApiRequests.request;
 import static com.frontline.tickets.apitest.support.ApiRequests.unrecordedRequest;
+import static org.hamcrest.Matchers.equalTo;
 
 import io.restassured.response.Response;
 import java.util.ArrayList;
@@ -45,6 +46,11 @@ public abstract class ApiTestBase {
     protected int createTicketType(int eventId, int capacity) {
         return request().body(TestData.ticketType(capacity)).post(TICKET_TYPES, eventId)
                 .then().statusCode(201).extract().path("id");
+    }
+
+    protected void changeCapacity(int event, int ticketType, int capacity) {
+        request().body(TestData.ticketType(capacity)).put(TICKET_TYPE, event, ticketType)
+                .then().spec(ApiResponses.ticketType(200)).body("capacity", equalTo(capacity));
     }
 
     /** An id that existed and was deleted, so it is certain to be unknown. */

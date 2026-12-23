@@ -50,10 +50,11 @@ api-testing-b-frontline-tickets/
 | `EventApiTest` | EV-01 to EV-12 |
 | `TicketTypeApiTest` | TT-01 to TT-14 |
 | `ClaimApiTest` | CL-01, CL-02, CL-11 to CL-18 |
-| `ClaimRetryTest` | CL-03 to CL-07, including the **retry-safety proof, CL-03** |
+| `ClaimRetryTest` | CL-03 to CL-07, CL-19 and CL-20, including the **retry-safety proof, CL-03** |
 | `ClaimSoldOutTest` | CL-08 to CL-10, including the **sold-out proof, CL-08** |
+| `OpenApiDocumentTest` | OA-01 and OA-02: the OpenAPI document still contains everything the tests rely on |
 
-The 44 scenarios run as 94 test cases, because some are repeated with different values. Expect 93 to pass and one, TT-14, to be **skipped**: it stands for a known defect in the API and passes by itself once that is fixed.
+The 48 scenarios run as 102 test cases, because some are repeated with different values. Expect 101 to pass and one, TT-14, to be **skipped**: it stands for a known defect in the API and passes by itself once that is fixed.
 
 ## Run with Docker
 
@@ -133,7 +134,7 @@ Both scripts build the Allure report automatically, even when tests fail. A fail
 | JUnit results | `target/surefire-reports/` |
 | API and PostgreSQL logs (Docker runs) | `target/logs/` |
 
-Every test shows its scenario ID, why it matters, its result, and the requests and responses behind it. The report page loads Allure's own Google Analytics script, which this Allure version cannot turn off.
+Every test shows its scenario ID, why it matters, its result, and the requests and responses behind it. The two key proofs, CL-03 and CL-08, are marked as critical. The report page loads Allure's own Google Analytics script, which this Allure version cannot turn off.
 
 [`sample-report/allure-report.html`](sample-report/allure-report.html) is a sample of a run without failures. Download it and open it in a browser, because GitHub shows HTML files as text.
 
@@ -194,9 +195,9 @@ npx newman@6.2.3 run postman/frontline-tickets.postman_collection.json -e postma
 
 [TESTPLAN.md](TESTPLAN.md), section 11, has the details.
 
-**Can the tests fail?** The suite was run against nine copies of the API, each with one deliberate defect, such as no retry check, no stock check or no row lock. Every defect was caught. A copy with extra response fields passed, as intended. The pipeline was checked the same way:
+**Can the tests fail?** The suite was run against 19 copies of the API, each with one deliberate defect, such as no retry check, no stock check or no row lock. Three defects in the handling of retry keys were missed at first, so CL-19, CL-20 and a second CL-06 test were added. All 19 are now caught. A copy with extra response fields passed, as intended. The pipeline was checked the same way:
 
-- [Passing run](https://github.com/Emmanuel-Asanga/api-testing-b-frontline-tickets/actions/runs/51308240555): 93 passed and 1 skipped, the known defect
+- [Runs on `main`](https://github.com/Emmanuel-Asanga/api-testing-b-frontline-tickets/actions/workflows/api-tests.yml?query=branch%3Amain): the newest results, with only the known defect skipped
 - [Deliberately failing run](https://github.com/Emmanuel-Asanga/api-testing-b-frontline-tickets/actions/runs/51292777207): one wrong expectation in CL-08 turned the whole run red
 
 **Limits**

@@ -2,8 +2,6 @@ package com.frontline.tickets.apitest;
 
 import static com.frontline.tickets.apitest.support.ApiRequests.CLAIMS;
 import static com.frontline.tickets.apitest.support.ApiRequests.IDEMPOTENCY_KEY;
-import static com.frontline.tickets.apitest.support.ApiRequests.TICKET_TYPE;
-import static com.frontline.tickets.apitest.support.ApiRequests.request;
 import static com.frontline.tickets.apitest.support.TestData.buyer;
 import static com.frontline.tickets.apitest.support.TestData.newKey;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -13,9 +11,10 @@ import static org.hamcrest.Matchers.hasSize;
 import com.frontline.tickets.apitest.support.ApiResponses;
 import com.frontline.tickets.apitest.support.ApiTestBase;
 import com.frontline.tickets.apitest.support.ConcurrentRequests;
-import com.frontline.tickets.apitest.support.TestData;
 import io.qameta.allure.Allure;
 import io.qameta.allure.Description;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
 import io.restassured.response.Response;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -26,6 +25,7 @@ import org.junit.jupiter.api.Test;
 class ClaimSoldOutTest extends ApiTestBase {
 
     @Test
+    @Severity(SeverityLevel.CRITICAL)
     @DisplayName("CL-08 A sold-out event refuses a claim and issues no ticket")
     @Description("The key sold-out proof. The only ticket is taken, so buyer B must be refused. One ticket "
             + "is then added: buyer C must get it and buyer D must not. If the refused claim had been "
@@ -89,10 +89,5 @@ class ClaimSoldOutTest extends ApiTestBase {
         claim(event, ticketType, newKey(), buyer("Esi Owusu"))
         .then()
                 .spec(ApiResponses.soldOut());
-    }
-
-    private static void changeCapacity(int event, int ticketType, int capacity) {
-        request().body(TestData.ticketType(capacity)).put(TICKET_TYPE, event, ticketType)
-                .then().spec(ApiResponses.ticketType(200)).body("capacity", equalTo(capacity));
     }
 }
