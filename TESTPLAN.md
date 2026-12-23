@@ -259,7 +259,7 @@ The OpenAPI document lists these fields, except for the basic error, but marks n
 - **Docker.** A Dockerfile packages the suite so that it can run against any reachable API address. Docker Compose starts PostgreSQL and the API for it.
 - **GitHub Actions.** On every push and pull request, the workflow checks out this repository and the public API repository, records the exact API commit SHA, starts PostgreSQL, builds and starts the API, waits until it is ready, and runs the suite. Any test failure fails the build.
 - **Traceability.** The pipeline tests the latest `main` branch of the API. Every run shows the tested API commit SHA in the workflow output and the Allure report, so each result can be traced to one version.
-- **Artifacts.** Test results, logs and the Allure report are published for every run, including failed runs. The report of the latest run on `main` is also published as a web page on GitHub Pages.
+- **Artifacts.** Test results, logs and the Allure report are published for every run, including failed runs. The report of the latest run on `main` is also published as a web page on GitHub Pages, and its link is emailed to the repository owner.
 - **Allure.** The report is generated automatically and shows the name, purpose and status of every scenario, with failure details and the requests and responses behind it. A sample is in `sample-report/`.
 
 **New API versions.** A push to the API repository cannot start this workflow directly, because that repository must not be changed. A second workflow, scheduled every 15 minutes, looks at the API's `main` branch and starts the tests when it finds a new commit. A nightly run is a backup. GitHub may delay or skip scheduled runs, so both workflows can also be started by hand.

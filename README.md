@@ -165,6 +165,8 @@ The run page shows the API commit and the result. Below them are two downloads, 
 
 Runs on `main` also publish the report to the [report page](https://emmanuel-asanga.github.io/api-testing-b-frontline-tickets/), including reports with failures. If a run stops before the tests start, the page keeps the previous report, so check its date. This needs **Settings > Pages > Source** set to **GitHub Actions**.
 
+Each time a report is published, GitHub emails the link to the repository owner. The pipeline does this by mentioning the owner in a comment on an issue named **Test reports**, so no email password is stored. The owner needs **Email** switched on for **Participating, @mentions and custom** in their GitHub notification settings.
+
 ## Postman
 
 The collection covers all 12 operations and the main scenarios, for exploring the API by hand.
