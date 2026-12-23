@@ -3,6 +3,8 @@ package com.frontline.tickets.apitest;
 import static com.frontline.tickets.apitest.support.ApiRequests.CLAIMS;
 import static com.frontline.tickets.apitest.support.ApiRequests.IDEMPOTENCY_KEY;
 import static com.frontline.tickets.apitest.support.ApiRequests.IDEMPOTENT_REPLAYED;
+import static com.frontline.tickets.apitest.support.ApiRequests.TICKET_TYPE;
+import static com.frontline.tickets.apitest.support.ApiRequests.request;
 import static com.frontline.tickets.apitest.support.TestData.buyer;
 import static com.frontline.tickets.apitest.support.TestData.newKey;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -14,6 +16,8 @@ import com.frontline.tickets.apitest.support.ApiTestBase;
 import com.frontline.tickets.apitest.support.ConcurrentRequests;
 import io.qameta.allure.Allure;
 import io.qameta.allure.Description;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
 import io.restassured.response.Response;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +34,7 @@ import org.junit.jupiter.api.Test;
 class ClaimRetryTest extends ApiTestBase {
 
     @Test
+    @Severity(SeverityLevel.CRITICAL)
     @DisplayName("CL-03 Retrying a claim never issues a second ticket")
     @Description("The key retry-safety proof. A buyer whose connection fails may send the same claim "
             + "again. There are 2 tickets: buyer A claims one and retries three times, then buyer B "
@@ -115,6 +120,25 @@ class ClaimRetryTest extends ApiTestBase {
     }
 
     @Test
+    @DisplayName("CL-06 A key cannot be reused for a different ticket type")
+    @Description("A buyer who sends an old key for a different ticket must be told so, not given the old "
+            + "ticket as if it were the new one.")
+    void refusesAKeyReusedForAnotherTicketType() {
+        int event = createEvent();
+        int claimed = createTicketType(event, 2);
+        int other = createTicketType(event, 1);
+        String key = newKey();
+        claim(event, claimed, key, buyer("Ama Mensah")).then().spec(ApiResponses.newClaim());
+
+        claim(event, other, key, buyer("Ama Mensah"))
+        .then()
+                .spec(ApiResponses.conflict(IDEMPOTENCY_KEY));
+
+        assertOneTicketLeft(event, claimed);
+        assertOneTicketLeft(event, other);
+    }
+
+    @Test
     @DisplayName("CL-07 The same buyer can buy a second ticket with a new key")
     @Description("Protection against retries must not block a real second purchase.")
     void newKeyIsANewPurchase() {
@@ -128,6 +152,41 @@ class ClaimRetryTest extends ApiTestBase {
                 .spec(ApiResponses.newClaim())
                 .body("id", not(equalTo(first.path("id"))))
                 .body("ticketReference", not(equalTo(first.path("ticketReference"))));
+    }
+
+    @Test
+    @DisplayName("CL-19 The key of a refused claim can be used again")
+    @Description("A refused claim issues nothing, so its key is still unused. When a ticket becomes "
+            + "available, the same request must succeed.")
+    void acceptsTheKeyOfARefusedClaim() {
+        int event = createEvent();
+        int ticketType = createTicketType(event, 1);
+        String key = newKey();
+        claim(event, ticketType, newKey(), buyer("Ama Mensah")).then().spec(ApiResponses.newClaim());
+        claim(event, ticketType, key, buyer("Kofi Boateng")).then().spec(ApiResponses.soldOut());
+
+        changeCapacity(event, ticketType, 2);
+
+        claim(event, ticketType, key, buyer("Kofi Boateng"))
+        .then()
+                .spec(ApiResponses.newClaim());
+    }
+
+    @Test
+    @DisplayName("CL-20 A buyer who retries after the ticket type is deleted still gets the original ticket")
+    @Description("A purchase stays valid when its ticket type is withdrawn, so a retry must not be told "
+            + "'not found'.")
+    void retryAfterDeletionReturnsTheOriginalTicket() {
+        int event = createEvent();
+        int ticketType = createTicketType(event, 1);
+        String key = newKey();
+        Response original = claim(event, ticketType, key, buyer("Ama Mensah"));
+        original.then().spec(ApiResponses.newClaim());
+        request().delete(TICKET_TYPE, event, ticketType).then().statusCode(204);
+
+        claim(event, ticketType, key, buyer("Ama Mensah"))
+        .then()
+                .spec(ApiResponses.replayOf(original));
     }
 
     private void assertOneTicketLeft(int event, int ticketType) {
