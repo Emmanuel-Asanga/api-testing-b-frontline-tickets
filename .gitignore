@@ -7,6 +7,10 @@ target/
 # Local settings and secrets
 .env
 
+# Workspace files that the Postman app creates; only the exported JSON files are shared
+.postman/
+postman/*/
+
 # IDE files
 .idea/
 .vscode/
