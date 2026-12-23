@@ -1,0 +1,11 @@
+{
+  "name": "Frontline Tickets API tests",
+  "plugins": {
+    "awesome": {
+      "options": {
+        "reportName": "Frontline Tickets API tests",
+        "singleFile": true
+      }
+    }
+  }
+}

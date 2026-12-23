@@ -1,0 +1,6 @@
+* text=auto
+
+# These run in Linux containers and Git Bash, so they need Linux line endings on every machine.
+*.sh   text eol=lf
+mvnw   text eol=lf
+*.cmd  text eol=crlf
