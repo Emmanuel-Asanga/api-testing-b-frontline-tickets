@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Claim",
+  "type": "object",
+  "required": [
+    "id",
+    "ticketReference",
+    "status",
+    "eventId",
+    "eventName",
+    "ticketTypeId",
+    "ticketTypeName",
+    "price",
+    "buyerName",
+    "buyerEmail",
+    "claimedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "ticketReference": {
+      "type": "string",
+      "pattern": "^FT-[A-Z0-9]{8}$"
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "eventId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "eventName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ticketTypeId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "ticketTypeName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "price": {
+      "type": "number",
+      "minimum": 0
+    },
+    "buyerName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "buyerEmail": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claimedAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    }
+  }
+}

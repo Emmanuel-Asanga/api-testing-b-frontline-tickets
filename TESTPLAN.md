@@ -102,7 +102,7 @@ G1, G3, G6 and G7 in section 11 record where these differ from the OpenAPI docum
 
 ## 5. Test scenarios
 
-Expected results are the agreed test expectations. A reference such as (G2) marks one that differs from the OpenAPI document; see section 11.1. G3, G4 and G5 apply to many scenarios, so they are not marked on each one. Each automated test will carry its scenario ID in its name. `ApiError` and "basic error" are the two error bodies defined in section 8.
+Expected results are the agreed test expectations. A reference such as (G2) marks one that differs from the OpenAPI document; see section 11.1. G3, G4 and G5 apply to many scenarios, so they are not marked on each one. Each automated test carries its scenario ID in its name. `ApiError` and "basic error" are the two error bodies defined in section 8.
 
 ### Events
 

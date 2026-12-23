@@ -4,7 +4,10 @@
     "awesome": {
       "options": {
         "reportName": "Frontline Tickets API tests",
-        "singleFile": true
+        "singleFile": true,
+        "groupBy": [
+          "suite"
+        ]
       }
     }
   }
