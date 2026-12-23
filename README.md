@@ -4,7 +4,7 @@ An automated test suite for the [Frontline Tickets API](https://github.com/Emman
 
 [TESTPLAN.md](TESTPLAN.md) defines what is tested, the expected results and the known contract gaps.
 
-**Current state:** all 42 planned scenarios are automated. The Postman collection, the pipeline and a sample report have not been added yet, and the Docker setup has not been run yet.
+**Current state:** all 42 planned scenarios are automated. A Postman collection covers the main ones for manual exploration. The pipeline and a sample report have not been added yet, and the Docker setup has not been run yet.
 
 ## What you need
 
@@ -86,6 +86,20 @@ API_COMMIT_SHA=$(git -C ../spring-web-b-frontline-tickets rev-parse HEAD) bash s
 | `ClaimSoldOutTest` | CL-08 to CL-10, including the **sold-out proof, CL-08** |
 
 Every test shows its scenario ID in the report. Some scenarios run several times with different values. Shared code is in the `support` package, and the response schemas are in `src/test/resources/schemas`.
+
+## Explore with Postman
+
+1. Start the API as in step 2 of "Run without Docker".
+2. Import both files from `postman/`, and select the environment **Frontline Tickets - local**.
+3. Run a whole folder, or send its requests from top to bottom: later requests use data created by earlier ones.
+
+To run it from the command line (needs Node.js):
+
+```bash
+npx newman@6.2.3 run postman/frontline-tickets.postman_collection.json -e postman/local.postman_environment.json
+```
+
+The Java suite is the one that decides whether a release is safe. The collection does not cover simultaneous claims.
 
 ## Settings
 
