@@ -248,7 +248,9 @@ The OpenAPI document lists these fields, except for the basic error, but marks n
 - **Artifacts.** Test results, logs and the Allure report are published for every run, including failed runs. The report of the latest run on `main` is also published as a web page on GitHub Pages.
 - **Allure.** The report is generated automatically and shows the name, purpose and status of every scenario, with failure details and the requests and responses behind it. A sample is in `sample-report/`.
 
-**Limitation.** A push to the API repository does not start this workflow. A nightly run and a manual run reduce the delay before a regression is noticed.
+**New API versions.** A push to the API repository cannot start this workflow directly, because that repository must not be changed. A second workflow looks at the API's `main` branch about every 15 minutes and starts the tests when it finds a new commit. A nightly run is a backup.
+
+**Limitation.** A regression in the API is found shortly after it reaches `main`, not before. To test a change before it is merged, the workflow can be run by hand against its branch.
 
 ## 11. Contract gaps, defects and assumptions
 

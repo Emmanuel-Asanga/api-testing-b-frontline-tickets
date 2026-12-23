@@ -1,0 +1,42 @@
+# Tests every new version of the API without changing the API's repository.
+# GitHub does not tell this repository about a push to another one, so this workflow asks regularly.
+name: Watch the API
+
+on:
+  # Every 15 minutes, away from the busy full hour. GitHub may start it later.
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write # to list and start runs of api-tests.yml
+
+concurrency:
+  group: watch-api
+
+jobs:
+  check:
+    name: Check for a new API commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      API_REPOSITORY: https://github.com/Emmanuel-Asanga/spring-web-b-frontline-tickets.git
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Start the API tests if the latest commit has not been tested
+        shell: bash
+        run: |
+          commit=$(git ls-remote "$API_REPOSITORY" refs/heads/main | cut -f1)
+          if [ -z "$commit" ]; then
+            echo "::error::Could not read the latest commit of the API"
+            exit 1
+          fi
+
+          runs=$(gh run list --workflow api-tests.yml --event workflow_dispatch --limit 100 --json displayTitle --jq '.[].displayTitle')
+          if grep --quiet --fixed-strings "$commit" <<< "$runs"; then
+            echo "API commit $commit has already been tested"
+          else
+            echo "Testing new API commit $commit"
+            gh workflow run api-tests.yml --ref main --field api_ref=main --field new_api_commit="$commit"
+          fi

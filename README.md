@@ -40,7 +40,7 @@ api-testing-b-frontline-tickets/
 ├── docker/api.Dockerfile               builds the API from its own repository
 ├── Dockerfile                          runs the test suite
 ├── compose.yaml, compose.ci.yaml       PostgreSQL + API + suite; layer cache for the pipeline
-├── .github/workflows/api-tests.yml     pipeline
+├── .github/workflows/                  api-tests.yml: pipeline; watch-api.yml: looks for new API commits
 ├── allurerc.json                       report settings
 └── TESTPLAN.md
 ```
@@ -147,10 +147,13 @@ This is how a failure looks. CL-08 ran against a copy of the API whose stock che
 
 - on every push to this repository
 - on every pull request, where it tests the result of the merge
-- every night, against the latest `main` of the API
+- for every new commit on the API's `main`, found by `watch-api.yml`, which looks about every 15 minutes
+- every night, against the latest `main` of the API, as a backup
 - by hand, from **Actions > API tests > Run workflow**, against any API branch, tag or commit
 
-**A push to the API repository does not start it.** Run it by hand before releasing an API change.
+A push to the API repository cannot start it directly, because that repository must not be changed. A new API commit is therefore tested a little **after** it reaches `main`, usually within half an hour. To test an API change before it is merged, run the workflow by hand against its branch.
+
+GitHub pauses scheduled workflows in a public repository after 60 days without activity. They can be switched on again on the **Actions** page.
 
 The run page shows the API commit and the result. Below them are two downloads, kept for 30 days: **allure-report.html**, which opens in any browser, and **test-results-and-logs**. Both are saved even when tests fail, and a failed test always fails the run.
 
