@@ -23,6 +23,8 @@ public final class ApiRequests {
     public static final String CLAIMS = "/api/events/{eventId}/ticket-types/{ticketTypeId}/claims";
     public static final String CLAIM = "/api/claims/{claimId}";
 
+    public static final String OPENAPI_DOCUMENT = "/v3/api-docs";
+
     public static final String IDEMPOTENCY_KEY = "Idempotency-Key";
     public static final String IDEMPOTENT_REPLAYED = "Idempotent-Replayed";
 
