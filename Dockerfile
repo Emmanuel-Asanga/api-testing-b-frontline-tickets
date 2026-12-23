@@ -16,8 +16,13 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # Dependencies and the Allure runtime are their own layer, downloaded again only when these files change.
+# Maven downloads what it needs to run tests only when it runs one, so a throwaway test runs here.
+# Without it, every test run would depend on Maven Central being available.
 COPY pom.xml allurerc.json ./
-RUN mvn --batch-mode --no-transfer-progress test-compile allure:install
+RUN mkdir -p src/test/java \
+ && echo 'class WarmUpTest { @org.junit.jupiter.api.Test void run() {} }' > src/test/java/WarmUpTest.java \
+ && mvn --batch-mode --no-transfer-progress test allure:install \
+ && rm -r src target allure-results
 
 COPY scripts ./scripts
 COPY src ./src
