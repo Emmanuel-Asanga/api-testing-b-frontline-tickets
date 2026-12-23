@@ -246,9 +246,11 @@ The OpenAPI document lists these fields, except for the basic error, but marks n
 - **GitHub Actions.** On every push and pull request, the workflow checks out this repository and the public API repository, records the exact API commit SHA, starts PostgreSQL, builds and starts the API, waits until it is ready, and runs the suite. Any test failure fails the build.
 - **Traceability.** The pipeline tests the latest `main` branch of the API. Every run shows the tested API commit SHA in the workflow output and the Allure report, so each result can be traced to one version.
 - **Artifacts.** Test results, logs and the Allure report are published for every run, including failed runs. The report of the latest run on `main` is also published as a web page on GitHub Pages.
-- **Allure.** The report is generated automatically and shows the status of every scenario, with failure details. A sample will be included in this repository.
+- **Allure.** The report is generated automatically and shows the name, purpose and status of every scenario, with failure details and the requests and responses behind it. A sample is in `sample-report/`.
 
-**Limitation.** A push to the API repository does not start this workflow. A nightly run and a manual run reduce the delay before a regression is noticed.
+**New API versions.** A push to the API repository cannot start this workflow directly, because that repository must not be changed. A second workflow looks at the API's `main` branch about every 15 minutes and starts the tests when it finds a new commit. A nightly run is a backup.
+
+**Limitation.** A regression in the API is found shortly after it reaches `main`, not before. To test a change before it is merged, the workflow can be run by hand against its branch.
 
 ## 11. Contract gaps, defects and assumptions
 
@@ -275,7 +277,7 @@ In each case below, the API's observed behaviour contradicts its OpenAPI documen
 | `2030-01-01T10:00:00+02:00` | 400 basic error |
 | `2030-01-01T10:00:00Z` | 201; the `Z` is discarded and `2030-01-01T10:00:00` is returned |
 
-A client that follows the OpenAPI document can therefore have a valid value rejected, or its time zone silently dropped. The tests send and expect local values, so the response schema will not use the `date-time` format for this field.
+A client that follows the OpenAPI document can therefore have a valid value rejected, or its time zone silently dropped. The tests send and expect local values, so the response schema does not use the `date-time` format for this field.
 
 ### 11.2 Reported defects
 

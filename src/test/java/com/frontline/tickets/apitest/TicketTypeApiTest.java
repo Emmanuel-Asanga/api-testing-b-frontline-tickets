@@ -15,6 +15,7 @@ import static org.hamcrest.Matchers.everyItem;
 import com.frontline.tickets.apitest.support.ApiResponses;
 import com.frontline.tickets.apitest.support.ApiTestBase;
 import com.frontline.tickets.apitest.support.TestData;
+import io.qameta.allure.Description;
 import io.restassured.http.Method;
 import io.restassured.response.Response;
 import java.math.BigDecimal;
@@ -30,6 +31,7 @@ class TicketTypeApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("TT-01 Only the requested event's ticket types are listed")
+    @Description("Ticket types of one event must never appear under another.")
     void listsTheTicketTypesOfOneEvent() {
         int event = createEvent();
         int first = createTicketType(event, 10);
@@ -48,6 +50,7 @@ class TicketTypeApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("TT-02 A ticket type can be read")
+    @Description("The price and capacity must come back exactly as they were entered.")
     void readsATicketType() {
         int event = createEvent();
         int id = createTicketType(event, 10);
@@ -66,6 +69,8 @@ class TicketTypeApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("TT-03 A new ticket type is saved and its Location leads to it")
+    @Description("A new ticket type must really be stored for the right event, and the address returned "
+            + "for it must work.")
     void createsATicketType() {
         int event = createEvent();
 
@@ -91,6 +96,8 @@ class TicketTypeApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("TT-04 Every field of a ticket type can be replaced")
+    @Description("A change of price or capacity must be stored, not only confirmed. The ticket type is "
+            + "read again to prove it.")
     void updatesATicketType() {
         int event = createEvent();
         int id = createTicketType(event, 10);
@@ -119,6 +126,7 @@ class TicketTypeApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("TT-05 A deleted ticket type can no longer be read")
+    @Description("A deleted ticket type must be gone when it is read again.")
     void deletesATicketType() {
         int event = createEvent();
         int id = createTicketType(event, 10);
@@ -134,6 +142,8 @@ class TicketTypeApiTest extends ApiTestBase {
             "price, missing", "price, -0.01",
             "capacity, 0", "capacity, -1"})
     @DisplayName("TT-06 Invalid new ticket types are refused")
+    @Description("Negative prices and empty stock must be refused, and the error must name the field at "
+            + "fault.")
     void refusesAnInvalidTicketType(String field, String value) {
         Map<String, Object> ticketType = TestData.ticketType(10);
         ticketType.put(field, field.equals("name") || value == null ? value : new BigDecimal(value));
@@ -148,6 +158,7 @@ class TicketTypeApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("TT-07 A refused update leaves the ticket type unchanged")
+    @Description("Invalid data must never overwrite a valid price or capacity.")
     void refusesAnInvalidUpdate() {
         int event = createEvent();
         int id = createTicketType(event, 10);
@@ -165,6 +176,7 @@ class TicketTypeApiTest extends ApiTestBase {
     @ParameterizedTest(name = "TT-08 {0} ticket types of an unknown event returns 404")
     @EnumSource(value = Method.class, names = {"GET", "POST"})
     @DisplayName("TT-08 Ticket types of an unknown event are not found")
+    @Description("Ticket types cannot be listed for, or added to, an event that does not exist.")
     void doesNotFindTicketTypesOfAnUnknownEvent(Method method) {
         requestFor(method, TestData.ticketType(10))
         .when()
@@ -176,6 +188,7 @@ class TicketTypeApiTest extends ApiTestBase {
     @ParameterizedTest(name = "TT-08 {0} a ticket type through an unknown event returns 404")
     @EnumSource(value = Method.class, names = {"GET", "PUT", "DELETE"})
     @DisplayName("TT-08 A ticket type is not found through an unknown event")
+    @Description("A ticket type must not be reachable through an event that does not exist.")
     void doesNotFindATicketTypeThroughAnUnknownEvent(Method method) {
         int id = createTicketType(createEvent(), 10);
 
@@ -189,6 +202,8 @@ class TicketTypeApiTest extends ApiTestBase {
     @ParameterizedTest(name = "TT-08 {0} an unknown ticket type returns 404")
     @EnumSource(value = Method.class, names = {"GET", "PUT", "DELETE"})
     @DisplayName("TT-08 Unknown ticket types are not found")
+    @Description("A request for a ticket type that does not exist must get a clear 'not found' and must "
+            + "not create anything.")
     void doesNotFindAnUnknownTicketType(Method method) {
         int event = createEvent();
 
@@ -202,6 +217,7 @@ class TicketTypeApiTest extends ApiTestBase {
     @ParameterizedTest(name = "TT-09 {0} a ticket type through another event returns 404")
     @EnumSource(value = Method.class, names = {"GET", "PUT", "DELETE"})
     @DisplayName("TT-09 A ticket type cannot be reached through another event")
+    @Description("One event must never be able to read, change or delete another event's tickets.")
     void doesNotReachATicketTypeThroughAnotherEvent(Method method) {
         int owner = createEvent();
         int id = createTicketType(owner, 10);
@@ -227,6 +243,7 @@ class TicketTypeApiTest extends ApiTestBase {
             "PUT, /api/events/abc/ticket-types/1",
             "DELETE, /api/events/abc/ticket-types/1"})
     @DisplayName("TT-10 Non-numeric ids are refused")
+    @Description("A mistyped id must be refused as a bad request, not cause a server error.")
     void refusesANonNumericId(Method method, String path) {
         requestFor(method, TestData.ticketType(10))
         .when()
@@ -238,6 +255,8 @@ class TicketTypeApiTest extends ApiTestBase {
     @ParameterizedTest(name = "TT-11 POST refuses {0}")
     @CsvSource({"malformed JSON, true", "a missing capacity, false"})
     @DisplayName("TT-11 Unreadable new ticket types are refused")
+    @Description("Unreadable JSON or a missing capacity must be refused. The error body differs from the "
+            + "OpenAPI document (contract gaps G1 and G2).")
     void refusesAnUnreadableTicketType(String problem, boolean malformed) {
         int event = createEvent();
 
@@ -252,6 +271,8 @@ class TicketTypeApiTest extends ApiTestBase {
     @ParameterizedTest(name = "TT-11 PUT refuses {0}")
     @CsvSource({"malformed JSON, true", "a missing capacity, false"})
     @DisplayName("TT-11 Unreadable updates are refused")
+    @Description("Unreadable JSON or a missing capacity must be refused. The error body differs from the "
+            + "OpenAPI document (contract gaps G1 and G2).")
     void refusesAnUnreadableUpdate(String problem, boolean malformed) {
         int event = createEvent();
         int id = createTicketType(event, 10);
@@ -266,6 +287,7 @@ class TicketTypeApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("TT-12 The lowest valid price and capacity are accepted")
+    @Description("Free tickets and events with a single place are valid and must not be refused.")
     void acceptsTheLowestPriceAndCapacity() {
         request()
                 .body(Map.of("name", "Free entry", "price", 0, "capacity", 1))
@@ -279,6 +301,7 @@ class TicketTypeApiTest extends ApiTestBase {
 
     @Test
     @DisplayName("TT-13 An event without ticket types returns an empty list")
+    @Description("An event with no ticket types yet is normal. It must give an empty list, not an error.")
     void listsNoTicketTypes() {
         request()
         .when()

@@ -1,11 +1,13 @@
 # Tests the Frontline Tickets API. The API lives in its own public repository, which is only read.
 name: API tests
+# Runs started by watch-api.yml carry the API commit in their name. Other runs keep GitHub's usual name.
+run-name: ${{ inputs.new_api_commit && format('New API commit {0}', inputs.new_api_commit) || '' }}
 
 on:
   push:
   # Tests the result of merging the pull request, not only the branch.
   pull_request:
-  # A push to the API repository does not start this workflow, so its latest version is also tested every night.
+  # watch-api.yml starts this workflow for new API commits. The nightly run is a backup.
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
@@ -13,6 +15,9 @@ on:
       api_ref:
         description: API branch, tag or commit to test
         default: main
+      new_api_commit:
+        description: Leave empty. Filled in by the "Watch the API" workflow
+        required: false
 
 permissions:
   contents: read
