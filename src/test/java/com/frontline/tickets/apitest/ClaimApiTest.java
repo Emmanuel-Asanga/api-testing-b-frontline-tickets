@@ -88,18 +88,18 @@ class ClaimApiTest extends ApiTestBase {
                 .spec(ApiResponses.conflict("started"));
     }
 
-    @ParameterizedTest(name = "CL-12 A claim is refused when {0} is \"{1}\", and no ticket is used")
-    @CsvSource(nullValues = "missing", value = {
-            "buyerName, missing", "buyerName, ''", "buyerName, '   '",
-            "buyerEmail, missing", "buyerEmail, ''", "buyerEmail, not-an-email"})
+    @ParameterizedTest(name = "({0}: {1})")
+    @CsvSource({
+            "buyerName, missing", "buyerName, empty", "buyerName, blank",
+            "buyerEmail, missing", "buyerEmail, empty", "buyerEmail, not-an-email"})
     @DisplayName("CL-12 Invalid buyers are refused without using a ticket")
     @Description("A claim without valid buyer details must be refused and must not use up a ticket. A "
             + "valid buyer then gets the last one.")
-    void refusesAnInvalidBuyer(String field, String value) {
+    void refusesAnInvalidBuyer(String field, String problem) {
         int event = createEvent();
         int ticketType = createTicketType(event, 1);
         Map<String, Object> invalidBuyer = buyer("Ama Mensah");
-        invalidBuyer.put(field, value);
+        TestData.makeInvalid(invalidBuyer, field, problem);
 
         claim(event, ticketType, newKey(), invalidBuyer)
         .then()
@@ -155,7 +155,7 @@ class ClaimApiTest extends ApiTestBase {
                 .spec(ApiResponses.validationError(IDEMPOTENCY_KEY));
     }
 
-    @ParameterizedTest(name = "CL-14 An Idempotency-Key of {0} spaces is refused")
+    @ParameterizedTest(name = "({0} spaces)")
     @ValueSource(ints = {0, 3})
     @DisplayName("CL-14 A blank Idempotency-Key is refused")
     @Description("A blank key would not identify a purchase, so it must be refused like a missing one.")
@@ -198,7 +198,7 @@ class ClaimApiTest extends ApiTestBase {
                 .spec(ApiResponses.malformedClaim());
     }
 
-    @ParameterizedTest(name = "CL-15 A claim with a non-numeric {2} is refused")
+    @ParameterizedTest(name = "({2})")
     @CsvSource({"abc, 1, eventId", "1, abc, ticketTypeId"})
     @DisplayName("CL-15 Claims with non-numeric ids are refused")
     @Description("A mistyped id must be refused with an error that names it.")

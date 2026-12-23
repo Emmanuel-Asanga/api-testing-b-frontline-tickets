@@ -1,5 +1,6 @@
 package com.frontline.tickets.apitest.support;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
@@ -43,6 +44,19 @@ public final class TestData {
         body.put("buyerName", name);
         body.put("buyerEmail", name.toLowerCase().replace(' ', '.') + "@example.com");
         return body;
+    }
+
+    /**
+     * Spoils one field of a valid body. {@code problem} is "missing", "empty" or "blank"; anything else is the
+     * invalid value itself, sent as a number if it is one.
+     */
+    public static void makeInvalid(Map<String, Object> body, String field, String problem) {
+        switch (problem) {
+            case "missing" -> body.remove(field);
+            case "empty" -> body.put(field, "");
+            case "blank" -> body.put(field, "   ");
+            default -> body.put(field, problem.matches("-?\\d+(\\.\\d+)?") ? new BigDecimal(problem) : problem);
+        }
     }
 
     /** A new key means a new purchase; sending the same key again means a retry. */

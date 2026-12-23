@@ -8,7 +8,7 @@ final class TestSettings {
 
     /** Address of the API under test. The default avoids port 8080, where a development API usually runs. */
     static String baseUrl() {
-        String address = System.getProperty("api.baseUrl", System.getenv("API_BASE_URL"));
+        String address = System.getenv("API_BASE_URL");
         return address == null || address.isBlank() ? "http://localhost:8081" : address;
     }
 }

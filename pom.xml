@@ -71,7 +71,7 @@
             <version>${rest-assured.version}</version>
             <scope>test</scope>
         </dependency>
-        <!-- REST Assured uses Jackson to write request bodies. -->
+        <!-- Writes request bodies for REST Assured and reads the OpenAPI document. -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
