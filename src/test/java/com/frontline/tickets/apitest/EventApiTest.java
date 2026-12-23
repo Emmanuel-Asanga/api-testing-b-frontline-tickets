@@ -132,17 +132,17 @@ class EventApiTest extends ApiTestBase {
         request().when().get(EVENT, id).then().spec(ApiResponses.notFound());
     }
 
-    @ParameterizedTest(name = "EV-06 An event is refused when {0} is \"{1}\"")
-    @CsvSource(nullValues = "missing", value = {
-            "name, missing", "name, ''", "name, '   '",
-            "venue, missing", "venue, ''", "venue, '   '",
+    @ParameterizedTest(name = "({0}: {1})")
+    @CsvSource({
+            "name, missing", "name, empty", "name, blank",
+            "venue, missing", "venue, empty", "venue, blank",
             "startsAt, missing"})
     @DisplayName("EV-06 Invalid new events are refused")
     @Description("An event without a name, venue or start time must be refused, and the error must name "
             + "the field at fault.")
-    void refusesAnInvalidEvent(String field, String value) {
+    void refusesAnInvalidEvent(String field, String problem) {
         Map<String, Object> event = TestData.event();
-        event.put(field, value);
+        TestData.makeInvalid(event, field, problem);
 
         request()
                 .body(event)
@@ -176,7 +176,7 @@ class EventApiTest extends ApiTestBase {
                 .body("startsAt", equalTo(event.get("startsAt")));
     }
 
-    @ParameterizedTest(name = "EV-08 {0} an unknown event returns 404")
+    @ParameterizedTest(name = "({0})")
     @EnumSource(value = Method.class, names = {"GET", "PUT", "DELETE"})
     @DisplayName("EV-08 Unknown events are not found")
     @Description("A request for an event that does not exist must get a clear 'not found' and must not "
@@ -189,9 +189,11 @@ class EventApiTest extends ApiTestBase {
                 .request(method, EVENT, unknown)
         .then()
                 .spec(ApiResponses.notFound());
+
+        request().when().get(EVENT, unknown).then().spec(ApiResponses.notFound());
     }
 
-    @ParameterizedTest(name = "EV-09 {0} with a non-numeric id returns 400")
+    @ParameterizedTest(name = "({0})")
     @EnumSource(value = Method.class, names = {"GET", "PUT", "DELETE"})
     @DisplayName("EV-09 Non-numeric event ids are refused")
     @Description("A mistyped id must be refused as a bad request, not cause a server error.")

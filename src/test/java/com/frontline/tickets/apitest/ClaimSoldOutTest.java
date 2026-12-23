@@ -42,7 +42,6 @@ class ClaimSoldOutTest extends ApiTestBase {
             claim(event, ticketType, newKey(), buyer("Kofi Boateng")).then().spec(ApiResponses.soldOut());
         });
 
-        // If the refused claim had been stored, it would fill the added place and buyer C would be refused.
         Allure.step("And when one ticket is added, buyer C gets it", () -> {
             changeCapacity(event, ticketType, 2);
             claim(event, ticketType, newKey(), buyer("Esi Owusu")).then().spec(ApiResponses.newClaim());

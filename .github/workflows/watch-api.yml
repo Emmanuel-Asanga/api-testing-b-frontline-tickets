@@ -1,9 +1,9 @@
-# Tests every new version of the API without changing the API's repository.
+# Starts the API tests when the API's main branch has a new commit, without changing the API's repository.
 # GitHub does not tell this repository about a push to another one, so this workflow asks regularly.
 name: Watch the API
 
 on:
-  # Every 15 minutes, away from the busy full hour. GitHub may start it later.
+  # Every 15 minutes, away from the busy full hour. GitHub may start scheduled runs late or skip them.
   schedule:
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:

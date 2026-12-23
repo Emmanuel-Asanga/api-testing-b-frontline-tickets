@@ -27,6 +27,11 @@ SpringBoot/
 └── spring-web-b-frontline-tickets/     the API under test, never changed by this project
 ```
 
+```bash
+git clone https://github.com/Emmanuel-Asanga/api-testing-b-frontline-tickets.git
+git clone https://github.com/Emmanuel-Asanga/spring-web-b-frontline-tickets.git
+```
+
 The suite talks to the running API over HTTP only. It shares no code with the API and never reads its database.
 
 ```
@@ -148,11 +153,11 @@ This is how a failure looks. CL-08 ran against a copy of the API whose stock che
 
 - on every push to this repository
 - on every pull request, where it tests the result of the merge
-- when the API's `main` has a new commit, found by `watch-api.yml`, which looks about every 15 minutes
-- every night, against the latest `main` of the API, as a backup
+- when the API's `main` has a new commit, found by `watch-api.yml`, which is scheduled every 15 minutes
+- on a nightly schedule, against the latest `main` of the API, as a backup
 - by hand, from **Actions > API tests > Run workflow**, against any API branch, tag or commit
 
-A push to the API repository cannot start it directly, because that repository must not be changed. A new API commit is therefore tested a little **after** it reaches `main`, usually within half an hour. To test an API change before it is merged, run the workflow by hand against its branch.
+A push to the API repository cannot start it directly, because that repository must not be changed. A new API commit is therefore tested **after** it reaches `main`. GitHub does not guarantee when scheduled runs start and may delay or skip them, so to check for a new commit at once, use **Actions > Watch the API > Run workflow**. To test an API change before it is merged, run **API tests** by hand against its branch.
 
 GitHub pauses scheduled workflows in a public repository after 60 days without activity. They can be switched on again on the **Actions** page.
 
@@ -190,12 +195,12 @@ npx newman@6.2.3 run postman/frontline-tickets.postman_collection.json -e postma
 
 **What was found**
 
-- One likely API defect, **G6**: a `capacity` of `1.5` is accepted and saved as `1`. TT-14 tests it and is reported as skipped until the API is fixed.
-- Six differences between the OpenAPI document and the API, **G1 to G5 and G7**. The tests cover all six and expect what the API really does.
+- One API defect, **G6**: a `capacity` of `1.5` is accepted and saved as `1`. TT-14 tests it and is reported as skipped until the API is fixed.
+- Six differences between the OpenAPI document and the API, **G1 to G5 and G7**. The tests expect what the API really does. One detail is recorded but not tested: a `Z` at the end of `startsAt` is silently dropped (G3), and the correct result has not been agreed.
 
 [TESTPLAN.md](TESTPLAN.md), section 11, has the details.
 
-**Can the tests fail?** The suite was run against 19 copies of the API, each with one deliberate defect, such as no retry check, no stock check or no row lock. Three defects in the handling of retry keys were missed at first, so CL-19, CL-20 and a second CL-06 test were added. All 19 are now caught. A copy with extra response fields passed, as intended. The pipeline was checked the same way:
+**Can the tests fail?** The suite was run against 19 copies of the API, each with one deliberate defect, such as no retry check, no stock check or no row lock. All 19 are caught. A copy with extra response fields passed, as intended. The pipeline was checked the same way:
 
 - [Runs on `main`](https://github.com/Emmanuel-Asanga/api-testing-b-frontline-tickets/actions/workflows/api-tests.yml?query=branch%3Amain): the newest results, with only the known defect skipped
 - [Deliberately failing run](https://github.com/Emmanuel-Asanga/api-testing-b-frontline-tickets/actions/runs/51292777207): one wrong expectation in CL-08 turned the whole run red
@@ -218,7 +223,7 @@ npx newman@6.2.3 run postman/frontline-tickets.postman_collection.json -e postma
 | Allure Java | 3.1.1 | Record results, requests and responses |
 | Allure Report (Awesome) | 3.33.0 | Build the report |
 | Allure Maven plugin | 3.2.1 | Run Allure Report from Maven |
-| Jackson | 2.22.4 | Write request bodies as JSON |
+| Jackson | 2.22.4 | Write request bodies and read the OpenAPI document |
 | Maven Surefire, Compiler, Resources plugins | 3.5.6, 3.15.0, 3.4.0 | Test, compile, copy resources |
 | PostgreSQL | 16 in Docker | Disposable database for the API. Local runs have also passed on 18.7 |
 

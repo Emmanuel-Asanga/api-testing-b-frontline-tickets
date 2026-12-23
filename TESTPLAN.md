@@ -30,6 +30,7 @@
 - All 12 operations on events, ticket types and claims (section 4)
 - Validation, unknown resources, conflicts, retry safety, sold-out rejection and simultaneous claims
 - Response status, headers and body structure
+- Removed or changed parts of the OpenAPI document
 
 **Out of scope**
 
@@ -261,9 +262,9 @@ The OpenAPI document lists these fields, except for the basic error, but marks n
 - **Artifacts.** Test results, logs and the Allure report are published for every run, including failed runs. The report of the latest run on `main` is also published as a web page on GitHub Pages.
 - **Allure.** The report is generated automatically and shows the name, purpose and status of every scenario, with failure details and the requests and responses behind it. A sample is in `sample-report/`.
 
-**New API versions.** A push to the API repository cannot start this workflow directly, because that repository must not be changed. A second workflow looks at the API's `main` branch about every 15 minutes and starts the tests when it finds a new commit. A nightly run is a backup.
+**New API versions.** A push to the API repository cannot start this workflow directly, because that repository must not be changed. A second workflow, scheduled every 15 minutes, looks at the API's `main` branch and starts the tests when it finds a new commit. A nightly run is a backup. GitHub may delay or skip scheduled runs, so both workflows can also be started by hand.
 
-**Limitation.** A regression in the API is found shortly after it reaches `main`, not before. To test a change before it is merged, the workflow can be run by hand against its branch.
+**Limitation.** A regression in the API is found after it reaches `main`, not before. To test a change before it is merged, the workflow can be run by hand against its branch.
 
 ## 11. Contract gaps, defects and assumptions
 
@@ -290,7 +291,7 @@ In each case below, the API's observed behaviour contradicts its OpenAPI documen
 | `2030-01-01T10:00:00+02:00` | 400 basic error |
 | `2030-01-01T10:00:00Z` | 201; the `Z` is discarded and `2030-01-01T10:00:00` is returned |
 
-A client that follows the OpenAPI document can therefore have a valid value rejected, or its time zone silently dropped. The tests send and expect local values, so the response schema does not use the `date-time` format for this field.
+A client that follows the OpenAPI document can therefore have a valid value rejected, or its time zone silently dropped. The tests send and expect local values, and EV-12 checks that an offset is refused. The `Z` form is recorded here but not tested, because the correct result has not been agreed. Responses carry local values, so the response schema does not use the `date-time` format for this field.
 
 ### 11.2 Reported defects
 

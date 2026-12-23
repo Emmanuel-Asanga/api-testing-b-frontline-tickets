@@ -137,17 +137,17 @@ class TicketTypeApiTest extends ApiTestBase {
         request().when().get(TICKET_TYPE, event, id).then().spec(ApiResponses.notFound());
     }
 
-    @ParameterizedTest(name = "TT-06 A ticket type is refused when {0} is \"{1}\"")
-    @CsvSource(nullValues = "missing", value = {
-            "name, missing", "name, ''", "name, '   '",
+    @ParameterizedTest(name = "({0}: {1})")
+    @CsvSource({
+            "name, missing", "name, empty", "name, blank",
             "price, missing", "price, -0.01",
             "capacity, 0", "capacity, -1"})
     @DisplayName("TT-06 Invalid new ticket types are refused")
     @Description("Negative prices and empty stock must be refused, and the error must name the field at "
             + "fault.")
-    void refusesAnInvalidTicketType(String field, String value) {
+    void refusesAnInvalidTicketType(String field, String problem) {
         Map<String, Object> ticketType = TestData.ticketType(10);
-        ticketType.put(field, field.equals("name") || value == null ? value : new BigDecimal(value));
+        TestData.makeInvalid(ticketType, field, problem);
 
         request()
                 .body(ticketType)
@@ -174,7 +174,7 @@ class TicketTypeApiTest extends ApiTestBase {
         assertUnchanged(event, id);
     }
 
-    @ParameterizedTest(name = "TT-08 {0} ticket types of an unknown event returns 404")
+    @ParameterizedTest(name = "({0})")
     @EnumSource(value = Method.class, names = {"GET", "POST"})
     @DisplayName("TT-08 Ticket types of an unknown event are not found")
     @Description("Ticket types cannot be listed for, or added to, an event that does not exist.")
@@ -186,7 +186,7 @@ class TicketTypeApiTest extends ApiTestBase {
                 .spec(ApiResponses.notFound());
     }
 
-    @ParameterizedTest(name = "TT-08 {0} a ticket type through an unknown event returns 404")
+    @ParameterizedTest(name = "({0})")
     @EnumSource(value = Method.class, names = {"GET", "PUT", "DELETE"})
     @DisplayName("TT-08 A ticket type is not found through an unknown event")
     @Description("A ticket type must not be reachable through an event that does not exist.")
@@ -200,22 +200,25 @@ class TicketTypeApiTest extends ApiTestBase {
                 .spec(ApiResponses.notFound());
     }
 
-    @ParameterizedTest(name = "TT-08 {0} an unknown ticket type returns 404")
+    @ParameterizedTest(name = "({0})")
     @EnumSource(value = Method.class, names = {"GET", "PUT", "DELETE"})
     @DisplayName("TT-08 Unknown ticket types are not found")
     @Description("A request for a ticket type that does not exist must get a clear 'not found' and must "
             + "not create anything.")
     void doesNotFindAnUnknownTicketType(Method method) {
         int event = createEvent();
+        int unknown = unknownTicketType(event);
 
         requestFor(method, TestData.ticketType(10))
         .when()
-                .request(method, TICKET_TYPE, event, unknownTicketType(event))
+                .request(method, TICKET_TYPE, event, unknown)
         .then()
                 .spec(ApiResponses.notFound());
+
+        request().when().get(TICKET_TYPE, event, unknown).then().spec(ApiResponses.notFound());
     }
 
-    @ParameterizedTest(name = "TT-09 {0} a ticket type through another event returns 404")
+    @ParameterizedTest(name = "({0})")
     @EnumSource(value = Method.class, names = {"GET", "PUT", "DELETE"})
     @DisplayName("TT-09 A ticket type cannot be reached through another event")
     @Description("One event must never be able to read, change or delete another event's tickets.")
@@ -233,7 +236,7 @@ class TicketTypeApiTest extends ApiTestBase {
         assertUnchanged(owner, id);
     }
 
-    @ParameterizedTest(name = "TT-10 {0} {1} returns 400")
+    @ParameterizedTest(name = "({0} {1})")
     @CsvSource({
             "GET, /api/events/abc/ticket-types",
             "POST, /api/events/abc/ticket-types",
@@ -253,7 +256,7 @@ class TicketTypeApiTest extends ApiTestBase {
                 .spec(ApiResponses.basicError(path));
     }
 
-    @ParameterizedTest(name = "TT-11 POST refuses {0}")
+    @ParameterizedTest(name = "({0})")
     @CsvSource({"malformed JSON, true", "a missing capacity, false"})
     @DisplayName("TT-11 Unreadable new ticket types are refused")
     @Description("Unreadable JSON or a missing capacity must be refused. The error body differs from the "
@@ -269,7 +272,7 @@ class TicketTypeApiTest extends ApiTestBase {
                 .spec(ApiResponses.basicError("/api/events/" + event + "/ticket-types"));
     }
 
-    @ParameterizedTest(name = "TT-11 PUT refuses {0}")
+    @ParameterizedTest(name = "({0})")
     @CsvSource({"malformed JSON, true", "a missing capacity, false"})
     @DisplayName("TT-11 Unreadable updates are refused")
     @Description("Unreadable JSON or a missing capacity must be refused. The error body differs from the "

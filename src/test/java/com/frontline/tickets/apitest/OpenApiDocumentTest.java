@@ -63,13 +63,13 @@ class OpenApiDocumentTest {
         assertNothingRemoved(COVERED, documented);
     }
 
-    @ParameterizedTest(name = "OA-02 Every {0} field is still documented with the same type")
+    @ParameterizedTest(name = "({0})")
     @CsvSource({
             "event, EventResponse",
             "ticket-type, TicketTypeResponse",
             "claim, ClaimResponse",
             "api-error, ApiError"})
-    @DisplayName("OA-02 Every response field is still documented")
+    @DisplayName("OA-02 Every response field is still documented with the same type")
     @Description("Clients read these fields by name, so removing, renaming or retyping one must not go "
             + "unnoticed.")
     void documentsEveryResponseField(String testSchema, String documentedSchema) throws IOException {
