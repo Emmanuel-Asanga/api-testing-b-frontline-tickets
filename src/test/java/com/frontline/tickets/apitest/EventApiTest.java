@@ -39,9 +39,9 @@ class EventApiTest extends ApiTestBase {
 
         List<Integer> ids =
                 request()
-                .when()
+                        .when()
                         .get(EVENTS)
-                .then()
+                        .then()
                         .spec(ApiResponses.eventList())
                         .body("id", hasItems(first, second))
                         .extract().path("id");
@@ -57,9 +57,9 @@ class EventApiTest extends ApiTestBase {
         int id = createEvent(event);
 
         request()
-        .when()
+                .when()
                 .get(EVENT, id)
-        .then()
+                .then()
                 .spec(ApiResponses.event(200))
                 .body("id", equalTo(id))
                 .body("name", equalTo(event.get("name")))
@@ -84,9 +84,9 @@ class EventApiTest extends ApiTestBase {
                 .body("startsAt", equalTo(event.get("startsAt")));
 
         request()
-        .when()
+                .when()
                 .get(created.header("Location"))
-        .then()
+                .then()
                 .spec(ApiResponses.event(200))
                 .body("id", equalTo(id))
                 .body("name", equalTo(event.get("name")));
@@ -102,9 +102,9 @@ class EventApiTest extends ApiTestBase {
 
         request()
                 .body(changes)
-        .when()
+                .when()
                 .put(EVENT, id)
-        .then()
+                .then()
                 .spec(ApiResponses.event(200))
                 .body("id", equalTo(id))
                 .body("name", equalTo("Harbour Blues"))
@@ -112,9 +112,9 @@ class EventApiTest extends ApiTestBase {
                 .body("startsAt", equalTo("2099-06-01T20:15:30"));
 
         request()
-        .when()
+                .when()
                 .get(EVENT, id)
-        .then()
+                .then()
                 .spec(ApiResponses.event(200))
                 .body("name", equalTo("Harbour Blues"))
                 .body("venue", equalTo("Tema Hall"))
@@ -146,9 +146,9 @@ class EventApiTest extends ApiTestBase {
 
         request()
                 .body(event)
-        .when()
+                .when()
                 .post(EVENTS)
-        .then()
+                .then()
                 .spec(ApiResponses.validationError(field));
     }
 
@@ -161,15 +161,15 @@ class EventApiTest extends ApiTestBase {
 
         request()
                 .body(Map.of("name", "", "venue", "Changed venue"))
-        .when()
+                .when()
                 .put(EVENT, id)
-        .then()
+                .then()
                 .spec(ApiResponses.validationError("name", "startsAt"));
 
         request()
-        .when()
+                .when()
                 .get(EVENT, id)
-        .then()
+                .then()
                 .spec(ApiResponses.event(200))
                 .body("name", equalTo(event.get("name")))
                 .body("venue", equalTo(event.get("venue")))
@@ -185,9 +185,9 @@ class EventApiTest extends ApiTestBase {
         int unknown = unknownEvent();
 
         requestFor(method, TestData.event())
-        .when()
+                .when()
                 .request(method, EVENT, unknown)
-        .then()
+                .then()
                 .spec(ApiResponses.notFound());
 
         request().when().get(EVENT, unknown).then().spec(ApiResponses.notFound());
@@ -199,9 +199,9 @@ class EventApiTest extends ApiTestBase {
     @Description("A mistyped id must be refused as a bad request, not cause a server error.")
     void refusesANonNumericId(Method method) {
         requestFor(method, TestData.event())
-        .when()
+                .when()
                 .request(method, EVENT, "abc")
-        .then()
+                .then()
                 .spec(ApiResponses.basicError("/api/events/abc"));
     }
 
@@ -212,9 +212,9 @@ class EventApiTest extends ApiTestBase {
     void refusesMalformedJsonOnCreate() {
         request()
                 .body(MALFORMED_JSON)
-        .when()
+                .when()
                 .post(EVENTS)
-        .then()
+                .then()
                 .spec(ApiResponses.basicError("/api/events"));
     }
 
@@ -227,9 +227,9 @@ class EventApiTest extends ApiTestBase {
 
         request()
                 .body(MALFORMED_JSON)
-        .when()
+                .when()
                 .put(EVENT, id)
-        .then()
+                .then()
                 .spec(ApiResponses.basicError("/api/events/" + id));
     }
 
@@ -256,9 +256,9 @@ class EventApiTest extends ApiTestBase {
 
         request()
                 .body(event)
-        .when()
+                .when()
                 .post(EVENTS)
-        .then()
+                .then()
                 .spec(ApiResponses.basicError("/api/events"));
     }
 }
