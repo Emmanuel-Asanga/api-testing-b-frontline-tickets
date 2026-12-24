@@ -12,6 +12,11 @@ public final class TestData {
 
     public static final String MALFORMED_JSON = "{\"name\": ";
 
+    private static final String EVENT_NAME = "Harbour Jazz";
+    private static final String EVENT_VENUE = "Accra Arena";
+    private static final String TICKET_TYPE_NAME = "Standard";
+    private static final double TICKET_PRICE = 150.25;
+
     /** Local date and time without a time zone, as the API expects (contract gap G3). */
     private static final DateTimeFormatter LOCAL_DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 
@@ -25,16 +30,16 @@ public final class TestData {
 
     public static Map<String, Object> eventStartingAt(LocalDateTime startsAt) {
         Map<String, Object> body = new HashMap<>();
-        body.put("name", "Harbour Jazz");
-        body.put("venue", "Accra Arena");
+        body.put("name", EVENT_NAME);
+        body.put("venue", EVENT_VENUE);
         body.put("startsAt", startsAt.format(LOCAL_DATE_TIME));
         return body;
     }
 
     public static Map<String, Object> ticketType(int capacity) {
         Map<String, Object> body = new HashMap<>();
-        body.put("name", "Standard");
-        body.put("price", 150.25);
+        body.put("name", TICKET_TYPE_NAME);
+        body.put("price", TICKET_PRICE);
         body.put("capacity", capacity);
         return body;
     }
