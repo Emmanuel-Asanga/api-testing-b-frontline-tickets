@@ -54,7 +54,8 @@ class ClaimSoldOutTest extends ApiTestBase {
     @Test
     @DisplayName("CL-09 Buyers claiming at the same time cannot oversell an event")
     @Description("20 buyers compete for 3 tickets at the same moment. Exactly 3 may succeed. This is repeated "
-            + "10 times with new tickets, because one attempt can miss a timing defect. Every round must pass.")
+            + "10 times with new tickets, because one attempt can miss a timing defect. Every round must pass. "
+            + "Even so, a pass does not rule out every race condition.")
     void simultaneousClaimsNeverOversell() {
         int event = createEvent();
         for (int round = 1; round <= 10; round++) {

@@ -328,7 +328,8 @@ class TicketTypeApiTest extends ApiTestBase {
 
         boolean defectStillExists = response.statusCode() == 201
                 && Integer.valueOf(1).equals(response.path("capacity"));
-        assumeFalse(defectStillExists, "Known defect G6: a capacity of 1.5 was accepted and saved as 1");
+        assumeFalse(defectStillExists,
+                "TT-14 is skipped because of known API defect G6: a capacity of 1.5 was accepted and saved as 1");
         response.then().statusCode(400);
     }
 

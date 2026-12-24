@@ -81,7 +81,7 @@ class ClaimRetryTest extends ApiTestBase {
     @Test
     @DisplayName("CL-05 Identical claims sent at the same time issue one ticket")
     @Description("20 copies of one claim arrive together, as when a buyer clicks repeatedly. They must "
-            + "result in one ticket.")
+            + "result in one ticket. This depends on timing, so a pass does not rule out every race condition.")
     void simultaneousRetriesIssueOneTicket() throws Exception {
         int copies = 20;
         int event = createEvent();
@@ -102,7 +102,7 @@ class ClaimRetryTest extends ApiTestBase {
     }
 
     @Test
-    @DisplayName("CL-06 A key cannot be reused by a different buyer")
+    @DisplayName("CL-06a A key cannot be reused by a different buyer")
     @Description("One buyer must never receive another buyer's ticket by sending the same key.")
     void refusesAReusedKey() {
         int event = createEvent();
@@ -116,7 +116,7 @@ class ClaimRetryTest extends ApiTestBase {
     }
 
     @Test
-    @DisplayName("CL-06 A key cannot be reused for a different ticket type")
+    @DisplayName("CL-06b A key cannot be reused for a different ticket type")
     @Description("A buyer who sends an old key for a different ticket must be told so, not given the old "
             + "ticket as if it were the new one.")
     void refusesAKeyReusedForAnotherTicketType() {
