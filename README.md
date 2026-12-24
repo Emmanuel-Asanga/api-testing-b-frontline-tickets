@@ -202,14 +202,14 @@ npx newman@6.2.3 run postman/frontline-tickets.postman_collection.json -e postma
 
 [TESTPLAN.md](TESTPLAN.md), section 11, has the details.
 
-**Can the tests fail?** The suite was run against 19 copies of the API, each with one deliberate defect, such as no retry check, no stock check or no row lock. All 19 are caught. A copy with extra response fields passed, as intended. The pipeline was checked the same way:
+**Can the tests fail?** The suite was run against 19 copies of the API, each with one deliberate defect, such as no retry check, no stock check or no row lock. All 19 are caught. The copy without a row lock oversells only when claims overlap, so CL-09 repeats the race ten times: it caught that copy in 20 out of 20 runs. A copy with extra response fields passed, as intended. The pipeline was checked the same way:
 
 - [Runs on `main`](https://github.com/Emmanuel-Asanga/api-testing-b-frontline-tickets/actions/workflows/api-tests.yml?query=branch%3Amain): the newest results, with only the known defect skipped
 - [Deliberately failing run](https://github.com/Emmanuel-Asanga/api-testing-b-frontline-tickets/actions/runs/51292777207): one wrong expectation in CL-08 turned the whole run red
 
 **Limits**
 
-- Simultaneous claims (CL-05, CL-09) depend on timing. They pass on a correct API, but cannot guarantee catching every timing defect.
+- Simultaneous claims (CL-05, CL-09) depend on timing. They pass on a correct API, but cannot guarantee catching every timing defect, even with the ten rounds of CL-09.
 - The proofs rely on the API's own stock count.
 - The exact moment sales close at an event's start is not tested, because the suite cannot control the API's clock.
 - Load, security and the website itself are out of scope.
