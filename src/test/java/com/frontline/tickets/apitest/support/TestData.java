@@ -55,8 +55,13 @@ public final class TestData {
             case "missing" -> body.remove(field);
             case "empty" -> body.put(field, "");
             case "blank" -> body.put(field, "   ");
-            default -> body.put(field, problem.matches("-?\\d+(\\.\\d+)?") ? new BigDecimal(problem) : problem);
+            default -> body.put(field, asValue(problem));
         }
+    }
+
+    /** Numbers become a BigDecimal, so they are sent as JSON numbers; anything else stays text. */
+    private static Object asValue(String text) {
+        return text.matches("-?\\d+(\\.\\d+)?") ? new BigDecimal(text) : text;
     }
 
     /** A new key means a new purchase; sending the same key again means a retry. */

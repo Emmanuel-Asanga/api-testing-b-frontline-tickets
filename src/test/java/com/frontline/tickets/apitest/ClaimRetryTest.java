@@ -75,9 +75,7 @@ class ClaimRetryTest extends ApiTestBase {
         original.then().spec(ApiResponses.newClaim());
         claim(event, ticketType, newKey(), buyer("Kofi Boateng")).then().spec(ApiResponses.soldOut());
 
-        claim(event, ticketType, key, buyer("Ama Mensah"))
-        .then()
-                .spec(ApiResponses.replayOf(original));
+        claim(event, ticketType, key, buyer("Ama Mensah")).then().spec(ApiResponses.replayOf(original));
     }
 
     @Test
@@ -112,9 +110,7 @@ class ClaimRetryTest extends ApiTestBase {
         String key = newKey();
         claim(event, ticketType, key, buyer("Ama Mensah")).then().spec(ApiResponses.newClaim());
 
-        claim(event, ticketType, key, buyer("Esi Owusu"))
-        .then()
-                .spec(ApiResponses.conflict(IDEMPOTENCY_KEY));
+        claim(event, ticketType, key, buyer("Esi Owusu")).then().spec(ApiResponses.conflict(IDEMPOTENCY_KEY));
 
         assertOneTicketLeft(event, ticketType);
     }
@@ -130,9 +126,7 @@ class ClaimRetryTest extends ApiTestBase {
         String key = newKey();
         claim(event, claimed, key, buyer("Ama Mensah")).then().spec(ApiResponses.newClaim());
 
-        claim(event, other, key, buyer("Ama Mensah"))
-        .then()
-                .spec(ApiResponses.conflict(IDEMPOTENCY_KEY));
+        claim(event, other, key, buyer("Ama Mensah")).then().spec(ApiResponses.conflict(IDEMPOTENCY_KEY));
 
         assertOneTicketLeft(event, claimed);
         assertOneTicketLeft(event, other);
@@ -147,8 +141,7 @@ class ClaimRetryTest extends ApiTestBase {
         Response first = claim(event, ticketType, newKey(), buyer("Ama Mensah"));
         first.then().spec(ApiResponses.newClaim());
 
-        claim(event, ticketType, newKey(), buyer("Ama Mensah"))
-        .then()
+        claim(event, ticketType, newKey(), buyer("Ama Mensah")).then()
                 .spec(ApiResponses.newClaim())
                 .body("id", not(equalTo(first.path("id"))))
                 .body("ticketReference", not(equalTo(first.path("ticketReference"))));
@@ -167,9 +160,7 @@ class ClaimRetryTest extends ApiTestBase {
 
         changeCapacity(event, ticketType, 2);
 
-        claim(event, ticketType, key, buyer("Kofi Boateng"))
-        .then()
-                .spec(ApiResponses.newClaim());
+        claim(event, ticketType, key, buyer("Kofi Boateng")).then().spec(ApiResponses.newClaim());
     }
 
     @Test
@@ -184,9 +175,7 @@ class ClaimRetryTest extends ApiTestBase {
         original.then().spec(ApiResponses.newClaim());
         request().delete(TICKET_TYPE, event, ticketType).then().statusCode(204);
 
-        claim(event, ticketType, key, buyer("Ama Mensah"))
-        .then()
-                .spec(ApiResponses.replayOf(original));
+        claim(event, ticketType, key, buyer("Ama Mensah")).then().spec(ApiResponses.replayOf(original));
     }
 
     private void assertOneTicketLeft(int event, int ticketType) {

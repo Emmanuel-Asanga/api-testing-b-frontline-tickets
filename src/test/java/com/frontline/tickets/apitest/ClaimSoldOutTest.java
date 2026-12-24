@@ -85,8 +85,6 @@ class ClaimSoldOutTest extends ApiTestBase {
 
         changeCapacity(event, ticketType, 1);
 
-        claim(event, ticketType, newKey(), buyer("Esi Owusu"))
-        .then()
-                .spec(ApiResponses.soldOut());
+        claim(event, ticketType, newKey(), buyer("Esi Owusu")).then().spec(ApiResponses.soldOut());
     }
 }
