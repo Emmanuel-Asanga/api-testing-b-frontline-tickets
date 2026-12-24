@@ -42,7 +42,7 @@ class ClaimApiTest extends ApiTestBase {
                 request()
                         .header(IDEMPOTENCY_KEY, newKey())
                         .body(Map.of("buyerName", "Ama Mensah", "buyerEmail", "ama.mensah@example.com"))
-                .when()
+                        .when()
                         .post(CLAIMS, event, ticketType);
 
         int id = claimed.then()
@@ -69,9 +69,9 @@ class ClaimApiTest extends ApiTestBase {
         claimed.then().spec(ApiResponses.newClaim());
 
         request()
-        .when()
+                .when()
                 .get(claimed.header("Location"))
-        .then()
+                .then()
                 .spec(ApiResponses.readBackOf(claimed));
     }
 
@@ -83,9 +83,7 @@ class ClaimApiTest extends ApiTestBase {
         int event = createEvent(TestData.eventStartingAt(LocalDateTime.now().minusDays(2)));
         int ticketType = createTicketType(event, 10);
 
-        claim(event, ticketType, newKey(), buyer("Ama Mensah"))
-        .then()
-                .spec(ApiResponses.conflict("started"));
+        claim(event, ticketType, newKey(), buyer("Ama Mensah")).then().spec(ApiResponses.conflict("started"));
     }
 
     @ParameterizedTest(name = "({0}: {1})")
@@ -101,13 +99,9 @@ class ClaimApiTest extends ApiTestBase {
         Map<String, Object> invalidBuyer = buyer("Ama Mensah");
         TestData.makeInvalid(invalidBuyer, field, problem);
 
-        claim(event, ticketType, newKey(), invalidBuyer)
-        .then()
-                .spec(ApiResponses.validationError(field));
+        claim(event, ticketType, newKey(), invalidBuyer).then().spec(ApiResponses.validationError(field));
 
-        claim(event, ticketType, newKey(), buyer("Kofi Boateng"))
-        .then()
-                .spec(ApiResponses.newClaim());
+        claim(event, ticketType, newKey(), buyer("Kofi Boateng")).then().spec(ApiResponses.newClaim());
     }
 
     @Test
@@ -119,8 +113,7 @@ class ClaimApiTest extends ApiTestBase {
         String name = "n".repeat(100);
         String email = emailOfLength(254);
 
-        claim(event, createTicketType(event, 10), newKey(), Map.of("buyerName", name, "buyerEmail", email))
-        .then()
+        claim(event, createTicketType(event, 10), newKey(), Map.of("buyerName", name, "buyerEmail", email)).then()
                 .spec(ApiResponses.newClaim())
                 .body("buyerName", equalTo(name))
                 .body("buyerEmail", equalTo(email));
@@ -134,8 +127,7 @@ class ClaimApiTest extends ApiTestBase {
         int event = createEvent();
         Map<String, Object> buyer = Map.of("buyerName", "n".repeat(101), "buyerEmail", emailOfLength(255));
 
-        claim(event, createTicketType(event, 10), newKey(), buyer)
-        .then()
+        claim(event, createTicketType(event, 10), newKey(), buyer).then()
                 .spec(ApiResponses.validationError("buyerName", "buyerEmail"));
     }
 
@@ -149,9 +141,9 @@ class ClaimApiTest extends ApiTestBase {
 
         request()
                 .body(buyer("Ama Mensah"))
-        .when()
+                .when()
                 .post(CLAIMS, event, ticketType)
-        .then()
+                .then()
                 .spec(ApiResponses.validationError(IDEMPOTENCY_KEY));
     }
 
@@ -162,8 +154,7 @@ class ClaimApiTest extends ApiTestBase {
     void refusesABlankKey(int spaces) {
         int event = createEvent();
 
-        claim(event, createTicketType(event, 10), " ".repeat(spaces), buyer("Ama Mensah"))
-        .then()
+        claim(event, createTicketType(event, 10), " ".repeat(spaces), buyer("Ama Mensah")).then()
                 .spec(ApiResponses.validationError(IDEMPOTENCY_KEY));
     }
 
@@ -177,8 +168,7 @@ class ClaimApiTest extends ApiTestBase {
 
         claim(event, ticketType, longestKey, buyer("Ama Mensah")).then().spec(ApiResponses.newClaim());
 
-        claim(event, ticketType, longestKey + "k", buyer("Ama Mensah"))
-        .then()
+        claim(event, ticketType, longestKey + "k", buyer("Ama Mensah")).then()
                 .spec(ApiResponses.validationError(IDEMPOTENCY_KEY));
     }
 
@@ -192,9 +182,9 @@ class ClaimApiTest extends ApiTestBase {
         request()
                 .header(IDEMPOTENCY_KEY, newKey())
                 .body(MALFORMED_JSON)
-        .when()
+                .when()
                 .post(CLAIMS, event, ticketType)
-        .then()
+                .then()
                 .spec(ApiResponses.malformedClaim());
     }
 
@@ -206,9 +196,9 @@ class ClaimApiTest extends ApiTestBase {
         request()
                 .header(IDEMPOTENCY_KEY, newKey())
                 .body(buyer("Ama Mensah"))
-        .when()
+                .when()
                 .post(CLAIMS, event, ticketType)
-        .then()
+                .then()
                 .spec(ApiResponses.validationError(invalidField));
     }
 

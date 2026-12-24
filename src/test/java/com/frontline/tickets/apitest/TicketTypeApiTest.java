@@ -40,9 +40,9 @@ class TicketTypeApiTest extends ApiTestBase {
         createTicketType(createEvent(), 30);
 
         request()
-        .when()
+                .when()
                 .get(TICKET_TYPES, event)
-        .then()
+                .then()
                 .spec(ApiResponses.ticketTypeList())
                 .body("id", contains(first, second))
                 .body("eventId", everyItem(equalTo(event)))
@@ -57,9 +57,9 @@ class TicketTypeApiTest extends ApiTestBase {
         int id = createTicketType(event, 10);
 
         request()
-        .when()
+                .when()
                 .get(TICKET_TYPE, event, id)
-        .then()
+                .then()
                 .spec(ApiResponses.ticketType(200))
                 .body("id", equalTo(id))
                 .body("eventId", equalTo(event))
@@ -87,9 +87,9 @@ class TicketTypeApiTest extends ApiTestBase {
         created.then().header("Location", endsWith("/api/events/" + event + "/ticket-types/" + id));
 
         request()
-        .when()
+                .when()
                 .get(created.header("Location"))
-        .then()
+                .then()
                 .spec(ApiResponses.ticketType(200))
                 .body("id", equalTo(id))
                 .body("eventId", equalTo(event));
@@ -105,9 +105,9 @@ class TicketTypeApiTest extends ApiTestBase {
 
         request()
                 .body(Map.of("name", "VIP", "price", 450.5, "capacity", 40))
-        .when()
+                .when()
                 .put(TICKET_TYPE, event, id)
-        .then()
+                .then()
                 .spec(ApiResponses.ticketType(200))
                 .body("id", equalTo(id))
                 .body("eventId", equalTo(event))
@@ -116,9 +116,9 @@ class TicketTypeApiTest extends ApiTestBase {
                 .body("capacity", equalTo(40));
 
         request()
-        .when()
+                .when()
                 .get(TICKET_TYPE, event, id)
-        .then()
+                .then()
                 .spec(ApiResponses.ticketType(200))
                 .body("name", equalTo("VIP"))
                 .body("price", comparesEqualTo(new BigDecimal("450.50")))
@@ -151,9 +151,9 @@ class TicketTypeApiTest extends ApiTestBase {
 
         request()
                 .body(ticketType)
-        .when()
+                .when()
                 .post(TICKET_TYPES, createEvent())
-        .then()
+                .then()
                 .spec(ApiResponses.validationError(field));
     }
 
@@ -166,9 +166,9 @@ class TicketTypeApiTest extends ApiTestBase {
 
         request()
                 .body(Map.of("name", "", "price", -1, "capacity", 0))
-        .when()
+                .when()
                 .put(TICKET_TYPE, event, id)
-        .then()
+                .then()
                 .spec(ApiResponses.validationError("name", "price", "capacity"));
 
         assertUnchanged(event, id);
@@ -180,9 +180,9 @@ class TicketTypeApiTest extends ApiTestBase {
     @Description("Ticket types cannot be listed for, or added to, an event that does not exist.")
     void doesNotFindTicketTypesOfAnUnknownEvent(Method method) {
         requestFor(method, TestData.ticketType(10))
-        .when()
+                .when()
                 .request(method, TICKET_TYPES, unknownEvent())
-        .then()
+                .then()
                 .spec(ApiResponses.notFound());
     }
 
@@ -194,9 +194,9 @@ class TicketTypeApiTest extends ApiTestBase {
         int id = createTicketType(createEvent(), 10);
 
         requestFor(method, TestData.ticketType(10))
-        .when()
+                .when()
                 .request(method, TICKET_TYPE, unknownEvent(), id)
-        .then()
+                .then()
                 .spec(ApiResponses.notFound());
     }
 
@@ -210,9 +210,9 @@ class TicketTypeApiTest extends ApiTestBase {
         int unknown = unknownTicketType(event);
 
         requestFor(method, TestData.ticketType(10))
-        .when()
+                .when()
                 .request(method, TICKET_TYPE, event, unknown)
-        .then()
+                .then()
                 .spec(ApiResponses.notFound());
 
         request().when().get(TICKET_TYPE, event, unknown).then().spec(ApiResponses.notFound());
@@ -228,9 +228,9 @@ class TicketTypeApiTest extends ApiTestBase {
         int otherEvent = createEvent();
 
         requestFor(method, Map.of("name", "Changed", "price", 1, "capacity", 1))
-        .when()
+                .when()
                 .request(method, TICKET_TYPE, otherEvent, id)
-        .then()
+                .then()
                 .spec(ApiResponses.notFound());
 
         assertUnchanged(owner, id);
@@ -250,9 +250,9 @@ class TicketTypeApiTest extends ApiTestBase {
     @Description("A mistyped id must be refused as a bad request, not cause a server error.")
     void refusesANonNumericId(Method method, String path) {
         requestFor(method, TestData.ticketType(10))
-        .when()
+                .when()
                 .request(method, path)
-        .then()
+                .then()
                 .spec(ApiResponses.basicError(path));
     }
 
@@ -266,9 +266,9 @@ class TicketTypeApiTest extends ApiTestBase {
 
         request()
                 .body(unreadableBody(malformed))
-        .when()
+                .when()
                 .post(TICKET_TYPES, event)
-        .then()
+                .then()
                 .spec(ApiResponses.basicError("/api/events/" + event + "/ticket-types"));
     }
 
@@ -283,9 +283,9 @@ class TicketTypeApiTest extends ApiTestBase {
 
         request()
                 .body(unreadableBody(malformed))
-        .when()
+                .when()
                 .put(TICKET_TYPE, event, id)
-        .then()
+                .then()
                 .spec(ApiResponses.basicError("/api/events/" + event + "/ticket-types/" + id));
     }
 
@@ -295,9 +295,9 @@ class TicketTypeApiTest extends ApiTestBase {
     void acceptsTheLowestPriceAndCapacity() {
         request()
                 .body(Map.of("name", "Free entry", "price", 0, "capacity", 1))
-        .when()
+                .when()
                 .post(TICKET_TYPES, createEvent())
-        .then()
+                .then()
                 .spec(ApiResponses.ticketType(201))
                 .body("price", comparesEqualTo(0))
                 .body("capacity", equalTo(1));
@@ -308,9 +308,9 @@ class TicketTypeApiTest extends ApiTestBase {
     @Description("An event with no ticket types yet is normal. It must give an empty list, not an error.")
     void listsNoTicketTypes() {
         request()
-        .when()
+                .when()
                 .get(TICKET_TYPES, createEvent())
-        .then()
+                .then()
                 .spec(ApiResponses.ticketTypeList())
                 .body("$", empty());
     }
@@ -326,7 +326,8 @@ class TicketTypeApiTest extends ApiTestBase {
 
         Response response = request().body(ticketType).when().post(TICKET_TYPES, createEvent());
 
-        boolean defectStillExists = response.statusCode() == 201 && Integer.valueOf(1).equals(response.path("capacity"));
+        boolean defectStillExists = response.statusCode() == 201
+                && Integer.valueOf(1).equals(response.path("capacity"));
         assumeFalse(defectStillExists, "Known defect G6: a capacity of 1.5 was accepted and saved as 1");
         response.then().statusCode(400);
     }
@@ -338,9 +339,9 @@ class TicketTypeApiTest extends ApiTestBase {
     /** The ticket type still has the values that {@link #createTicketType} gave it, with a capacity of 10. */
     private void assertUnchanged(int event, int id) {
         request()
-        .when()
+                .when()
                 .get(TICKET_TYPE, event, id)
-        .then()
+                .then()
                 .spec(ApiResponses.ticketType(200))
                 .body("name", equalTo("Standard"))
                 .body("price", comparesEqualTo(new BigDecimal("150.25")))
