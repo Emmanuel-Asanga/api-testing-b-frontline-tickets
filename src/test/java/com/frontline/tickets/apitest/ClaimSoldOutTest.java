@@ -66,7 +66,8 @@ class ClaimSoldOutTest extends ApiTestBase {
 
         List<Response> issued = responses.stream().filter(response -> response.statusCode() == 201).toList();
         List<Response> refused = responses.stream().filter(response -> response.statusCode() != 201).toList();
-        assertThat("tickets issued", issued, hasSize(capacity));
+        assertThat("tickets issued, from responses " + responses.stream().map(Response::statusCode).toList(),
+                issued, hasSize(capacity));
         issued.forEach(response -> response.then().spec(ApiResponses.newClaim()));
         refused.forEach(response -> response.then().spec(ApiResponses.soldOut()));
         assertThat("different claims issued",
