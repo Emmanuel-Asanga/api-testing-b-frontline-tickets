@@ -8,7 +8,10 @@ import static com.frontline.tickets.apitest.support.ApiRequests.TICKET_TYPE;
 import static com.frontline.tickets.apitest.support.ApiRequests.TICKET_TYPES;
 import static com.frontline.tickets.apitest.support.ApiRequests.request;
 import static com.frontline.tickets.apitest.support.ApiRequests.unrecordedRequest;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.oneOf;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 import io.restassured.response.Response;
 import java.util.ArrayList;
@@ -22,10 +25,16 @@ public abstract class ApiTestBase {
     // JUnit creates a new instance for every test, so tests never share this list.
     private final List<Integer> createdEvents = new ArrayList<>();
 
-    /** Deleting an event also removes its ticket types. Claims cannot be deleted through the API. */
+    /**
+     * Deleting an event also removes its ticket types. Claims cannot be deleted through the API.
+     * A 404 is accepted, because some tests delete their event themselves. Every event is tried before
+     * a failure is reported.
+     */
     @AfterEach
     void deleteCreatedEvents() {
-        createdEvents.forEach(id -> unrecordedRequest().delete(EVENT, id));
+        assertAll("Deleting the test's events", createdEvents.stream().map(id -> () ->
+                assertThat("status of DELETE event " + id,
+                        unrecordedRequest().delete(EVENT, id).statusCode(), oneOf(204, 404))));
     }
 
     protected int createEvent() {

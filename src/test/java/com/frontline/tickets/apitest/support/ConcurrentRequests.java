@@ -5,17 +5,22 @@ import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.BiFunction;
 
 /** Sends requests at the same moment, using a barrier rather than timed waits. */
 public final class ConcurrentRequests {
 
-    private static final int TIMEOUT_SECONDS = 60;
+    // The start must time out first, so that its message is the one reported.
+    private static final int START_TIMEOUT_SECONDS = 30;
+    private static final int RESPONSE_TIMEOUT_SECONDS = 60;
 
     private ConcurrentRequests() {
     }
@@ -31,18 +36,40 @@ public final class ConcurrentRequests {
                 int number = i;
                 pending.add(pool.submit(() -> {
                     RequestSpecification request = ApiRequests.unrecordedRequest();
-                    start.await(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+                    awaitStart(start);
                     return send.apply(request, number);
                 }));
             }
             List<Response> responses = new ArrayList<>();
             for (Future<Response> response : pending) {
-                responses.add(response.get(TIMEOUT_SECONDS, TimeUnit.SECONDS));
+                responses.add(responseOf(response, responses.size() + 1, count));
             }
             attachToReport(responses);
             return responses;
         } finally {
             pool.shutdownNow();
+        }
+    }
+
+    private static void awaitStart(CyclicBarrier start) throws InterruptedException {
+        try {
+            start.await(START_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } catch (TimeoutException | BrokenBarrierException e) {
+            throw new IllegalStateException("not sent, because the " + start.getParties()
+                    + " requests were not all ready to start within " + START_TIMEOUT_SECONDS + " seconds", e);
+        }
+    }
+
+    /** Reports which request failed and why, instead of the {@link ExecutionException} that hides the cause. */
+    private static Response responseOf(Future<Response> response, int number, int count) throws InterruptedException {
+        String request = "Simultaneous request " + number + " of " + count;
+        try {
+            return response.get(RESPONSE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } catch (ExecutionException e) {
+            throw new IllegalStateException(request + " failed: " + e.getCause(), e.getCause());
+        } catch (TimeoutException e) {
+            throw new IllegalStateException(
+                    request + " got no response within " + RESPONSE_TIMEOUT_SECONDS + " seconds", e);
         }
     }
 
