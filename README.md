@@ -141,7 +141,7 @@ Both scripts build the Allure report automatically, even when tests fail. A fail
 
 Every test shows its scenario ID, why it matters, its result, and the requests and responses behind it. The two key proofs, CL-03 and CL-08, are marked as critical. The report page loads Allure's own Google Analytics script, which this Allure version cannot turn off.
 
-[`sample-report/allure-report.html`](sample-report/allure-report.html) is a sample of a run without failures. Download it and open it in a browser, because GitHub shows HTML files as text.
+[`sample-report/allure-report.html`](sample-report/allure-report.html) is a generated Allure report, not source code. It comes from a run without failures and is included only as a sample. Download it and open it in a browser, because GitHub shows HTML files as text.
 
 This is how a failure looks. CL-08 ran against a copy of the API whose stock check had been removed on purpose. The API issued a ticket (201) where it should have refused (409):
 
