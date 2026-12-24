@@ -153,7 +153,7 @@ Expected results are the agreed test expectations. A reference such as (G2) mark
 | CL-06 | Reuse a key with a different buyer, or for a different ticket type | 409 `ApiError` about the key; no ticket used | Buyer receives another buyer's ticket, or the wrong ticket |
 | CL-07 | Same buyer claims again with a new key | 201; a different claim | Genuine second purchase blocked |
 | **CL-08** | **Claim a sold-out ticket** | **Section 7** | **Overselling** |
-| CL-09 | 20 buyers claim 3 tickets at once | Exactly 3 receive 201 and 17 receive 409 | Overselling when requests overlap |
+| CL-09 | 20 buyers claim 3 tickets at once, in 10 rounds with new tickets | In every round, exactly 3 receive 201 and 17 receive 409 | Overselling when requests overlap |
 | CL-10 | Lower capacity below the tickets issued, then claim | 409 `ApiError`, sold out | Changing capacity resets the count |
 | CL-11 | Claim for an event that has started | 409 `ApiError`, event started | Tickets sold for past events |
 | CL-12 | Send invalid buyer details, then a valid claim for the last ticket | 400 `ApiError` naming each field (G7 for empty values), then 201 | Refused request uses a ticket |

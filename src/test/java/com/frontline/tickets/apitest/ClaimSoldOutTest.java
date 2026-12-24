@@ -53,26 +53,14 @@ class ClaimSoldOutTest extends ApiTestBase {
 
     @Test
     @DisplayName("CL-09 Buyers claiming at the same time cannot oversell an event")
-    @Description("20 buyers compete for 3 tickets at the same moment. Exactly 3 may succeed.")
-    void simultaneousClaimsNeverOversell() throws Exception {
-        int capacity = 3;
-        int buyers = 20;
+    @Description("20 buyers compete for 3 tickets at the same moment. Exactly 3 may succeed. This is repeated "
+            + "10 times with new tickets, because one attempt can miss a timing defect. Every round must pass.")
+    void simultaneousClaimsNeverOversell() {
         int event = createEvent();
-        int ticketType = createTicketType(event, capacity);
-
-        List<Response> responses = ConcurrentRequests.sendTogether(buyers, (request, number) ->
-                request.header(IDEMPOTENCY_KEY, newKey()).body(buyer("Buyer " + number))
-                        .post(CLAIMS, event, ticketType));
-
-        List<Response> issued = responses.stream().filter(response -> response.statusCode() == 201).toList();
-        List<Response> refused = responses.stream().filter(response -> response.statusCode() != 201).toList();
-        assertThat("tickets issued, from responses " + responses.stream().map(Response::statusCode).toList(),
-                issued, hasSize(capacity));
-        issued.forEach(response -> response.then().spec(ApiResponses.newClaim()));
-        refused.forEach(response -> response.then().spec(ApiResponses.soldOut()));
-        assertThat("different claims issued",
-                issued.stream().map(response -> response.<Integer>path("id")).distinct().count(),
-                equalTo((long) capacity));
+        for (int round = 1; round <= 10; round++) {
+            Allure.step("Round " + round + ": 20 buyers claim 3 new tickets, and exactly 3 succeed",
+                    () -> assertNeverOversold(event, 20, 3));
+        }
     }
 
     @Test
@@ -87,5 +75,22 @@ class ClaimSoldOutTest extends ApiTestBase {
         changeCapacity(event, ticketType, 1);
 
         claim(event, ticketType, newKey(), buyer("Esi Owusu")).then().spec(ApiResponses.soldOut());
+    }
+
+    private void assertNeverOversold(int event, int buyers, int capacity) throws Exception {
+        int ticketType = createTicketType(event, capacity);
+        List<Response> responses = ConcurrentRequests.sendTogether(buyers, (request, number) ->
+                request.header(IDEMPOTENCY_KEY, newKey()).body(buyer("Buyer " + number))
+                        .post(CLAIMS, event, ticketType));
+
+        List<Response> issued = responses.stream().filter(response -> response.statusCode() == 201).toList();
+        List<Response> refused = responses.stream().filter(response -> response.statusCode() != 201).toList();
+        assertThat("tickets issued, from responses " + responses.stream().map(Response::statusCode).toList(),
+                issued, hasSize(capacity));
+        issued.forEach(response -> response.then().spec(ApiResponses.newClaim()));
+        refused.forEach(response -> response.then().spec(ApiResponses.soldOut()));
+        assertThat("different claims issued",
+                issued.stream().map(response -> response.<Integer>path("id")).distinct().count(),
+                equalTo((long) capacity));
     }
 }
